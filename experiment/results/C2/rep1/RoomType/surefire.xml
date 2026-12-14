@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report-3.0.xsd" version="3.0" name="net.mooctest.generated.Gen_C2_RoomTypeTest" time="0.085" tests="24" errors="0" skipped="0" failures="0">
+  <properties>
+    <property name="java.specification.version" value="25"/>
+    <property name="sun.cpu.isalist" value="amd64"/>
+    <property name="sun.jnu.encoding" value="GBK"/>
+    <property name="java.class.path" value="D:\hotel-study\target\test-classes;D:\hotel-study\target\classes;D:\m2\junit\junit\4.13.2\junit-4.13.2.jar;D:\m2\org\hamcrest\hamcrest-core\1.3\hamcrest-core-1.3.jar;D:\m2\org\junit\jupiter\junit-jupiter\5.10.2\junit-jupiter-5.10.2.jar;D:\m2\org\junit\jupiter\junit-jupiter-api\5.10.2\junit-jupiter-api-5.10.2.jar;D:\m2\org\opentest4j\opentest4j\1.3.0\opentest4j-1.3.0.jar;D:\m2\org\junit\platform\junit-platform-commons\1.10.2\junit-platform-commons-1.10.2.jar;D:\m2\org\apiguardian\apiguardian-api\1.1.2\apiguardian-api-1.1.2.jar;D:\m2\org\junit\jupiter\junit-jupiter-params\5.10.2\junit-jupiter-params-5.10.2.jar;D:\m2\org\junit\jupiter\junit-jupiter-engine\5.10.2\junit-jupiter-engine-5.10.2.jar;D:\m2\org\junit\platform\junit-platform-engine\1.10.2\junit-platform-engine-1.10.2.jar;"/>
+    <property name="java.vm.vendor" value="Oracle Corporation"/>
+    <property name="sun.arch.data.model" value="64"/>
+    <property name="user.variant" value=""/>
+    <property name="java.vendor.url" value="https://java.oracle.com/"/>
+    <property name="user.timezone" value="Asia/Shanghai"/>
+    <property name="os.name" value="Windows 11"/>
+    <property name="java.vm.specification.version" value="25"/>
+    <property name="sun.java.launcher" value="SUN_STANDARD"/>
+    <property name="user.country" value="CN"/>
+    <property name="sun.boot.library.path" value="D:\软件聚集地\myJDK\jdk-25.0.5.0.3\bin"/>
+    <property name="sun.java.command" value="C:\Users\靳蕙伊\AppData\Local\Temp\surefire15404463424173968962\surefirebooter-20261214214452338_3.jar C:\Users\靳蕙伊\AppData\Local\Temp\surefire15404463424173968962 2026-12-14T21-44-52_256-jvmRun1 surefire-20261214214452338_1tmp surefire_0-20261214214452338_2tmp"/>
+    <property name="jdk.debug" value="release"/>
+    <property name="test" value="Gen_C2_RoomTypeTest"/>
+    <property name="surefire.test.class.path" value="D:\hotel-study\target\test-classes;D:\hotel-study\target\classes;D:\m2\junit\junit\4.13.2\junit-4.13.2.jar;D:\m2\org\hamcrest\hamcrest-core\1.3\hamcrest-core-1.3.jar;D:\m2\org\junit\jupiter\junit-jupiter\5.10.2\junit-jupiter-5.10.2.jar;D:\m2\org\junit\jupiter\junit-jupiter-api\5.10.2\junit-jupiter-api-5.10.2.jar;D:\m2\org\opentest4j\opentest4j\1.3.0\opentest4j-1.3.0.jar;D:\m2\org\junit\platform\junit-platform-commons\1.10.2\junit-platform-commons-1.10.2.jar;D:\m2\org\apiguardian\apiguardian-api\1.1.2\apiguardian-api-1.1.2.jar;D:\m2\org\junit\jupiter\junit-jupiter-params\5.10.2\junit-jupiter-params-5.10.2.jar;D:\m2\org\junit\jupiter\junit-jupiter-engine\5.10.2\junit-jupiter-engine-5.10.2.jar;D:\m2\org\junit\platform\junit-platform-engine\1.10.2\junit-platform-engine-1.10.2.jar;"/>
+    <property name="sun.cpu.endian" value="little"/>
+    <property name="user.home" value="C:\Users\靳蕙伊"/>
+    <property name="user.language" value="zh"/>
+    <property name="java.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.version.date" value="2026-10-25"/>
+    <property name="java.home" value="D:\软件聚集地\myJDK\jdk-25.0.5.0.3"/>
+    <property name="file.separator" value="\"/>
+    <property name="basedir" value="D:\hotel-study"/>
+    <property name="java.vm.compressedOopsMode" value="Zero based"/>
+    <property name="line.separator" value="&#10;"/>
+    <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.specification.name" value="Java Platform API Specification"/>
+    <property name="surefire.real.class.path" value="C:\Users\靳蕙伊\AppData\Local\Temp\surefire15404463424173968962\surefirebooter-20261214214452338_3.jar"/>
+    <property name="user.script" value=""/>
+    <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
+    <property name="java.runtime.version" value="25.0.5.0.3+1-LTS-2"/>
+    <property name="user.name" value="靳蕙伊"/>
+    <property name="stdout.encoding" value="GBK"/>
+    <property name="path.separator" value=";"/>
+    <property name="os.version" value="10.0"/>
+    <property name="java.runtime.name" value="Java(TM) SE Runtime Environment"/>
+    <property name="file.encoding" value="UTF-8"/>
+    <property name="java.vm.name" value="Java HotSpot(TM) 64-Bit Server VM"/>
+    <property name="localRepository" value="D:\m2"/>
+    <property name="java.vendor.url.bug" value="https://bugreport.java.com/bugreport/"/>
+    <property name="java.io.tmpdir" value="C:\Users\靳蕙伊\AppData\Local\Temp\"/>
+    <property name="java.version" value="25.0.5.0.3"/>
+    <property name="user.dir" value="D:\hotel-study"/>
+    <property name="os.arch" value="amd64"/>
+    <property name="java.vm.specification.name" value="Java Virtual Machine Specification"/>
+    <property name="failIfNoTests" value="false"/>
+    <property name="sun.os.patch.level" value=""/>
+    <property name="native.encoding" value="GBK"/>
+    <property name="java.library.path" value="D:\软件聚集地\myJDK\jdk-25.0.5.0.3\bin;C:\WINDOWS\Sun\Java\bin;C:\WINDOWS\system32;C:\WINDOWS;D;D:\软件聚集地\WorkBuddy\.wb-migrate-backup\resources\app.asar.unpacked\cli\vendor\sandbox-center-runtime-kit\shim\safe-bin;C:\Users\靳蕙伊\.workbuddy\binaries\node\versions\22.22.2-6;C:\Users\靳蕙伊\.workbuddy\binaries\node\versions\.locks;C:\Users\靳蕙伊\.workbuddy\binaries\python\versions\3.13.12;C:\Users\靳蕙伊\.workbuddy\binaries\node\cli-connector-packages;C:\Users\靳蕙伊\.workbuddy\binaries\python\envs\default\Scripts;C:\Users\靳蕙伊\.workbuddy\external-packages\pdf-cli;D;D:\软件聚集地\WorkBuddy\.wb-migrate-backup\resources\app.asar.unpacked\cli\vendor\sandbox-center-runtime-kit\shim\safe-bin;D:\软件聚集地\WorkBuddy\.wb-migrate-backup\resources\vendor\PortableGit\mingw64\bin;D:\软件聚集地\WorkBuddy\.wb-migrate-backup\resources\vendor\PortableGit\usr\bin;C:\Users\靳蕙伊\bin;D:\软件聚集地\WorkBuddy\.wb-migrate-backup\resources\app.asar.unpacked\cli\vendor\sandbox-center-runtime-kit\shim\safe-bin;C:\Users\靳蕙伊\.workbuddy\plugins\cache\workbuddy-builtin\weixinpay\1.6.110\bin;C:\Users\靳蕙伊\.workbuddy\binaries\node\versions\22.22.2-6;C:\Users\靳蕙伊\.workbuddy\binaries\node\versions\.locks;C:\Users\靳蕙伊\.workbuddy\binaries\python\versions\3.13.12;C:\Users\靳蕙伊\.workbuddy\binaries\node\cli-connector-packages;C:\Users\靳蕙伊\.workbuddy\binaries\python\envs\default\Scripts;C:\Users\靳蕙伊\.workbuddy\external-packages\pdf-cli;C:\Users\靳蕙伊\.workbuddy\binaries\node\versions\22.22.2-6;C:\Users\靳蕙伊\.workbuddy\binaries\node\versions\.locks;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Users\靳蕙伊\AppData\Local\Microsoft\WindowsApps;D:\软件聚集地\myJDK\jdk-25.0.5.0.3\bin;D:\软件聚集地\maven\apache-maven-3.9.16\bin;D:\软件聚集地\Microsoft VS Code\bin;C:\Users\靳蕙伊\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\靳蕙伊\.workbuddy\binaries\PortableGit\versions\1.3.0\bin;C:\Users\靳蕙伊\.workbuddy\binaries\PortableGit\versions\1.3.0\usr\bin;."/>
+    <property name="java.vm.info" value="mixed mode, sharing"/>
+    <property name="stderr.encoding" value="GBK"/>
+    <property name="java.vendor" value="Oracle Corporation"/>
+    <property name="java.vm.version" value="25.0.5.0.3+1-LTS-2"/>
+    <property name="stdin.encoding" value="GBK"/>
+    <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
+    <property name="maven.repo.local" value="D:/m2"/>
+    <property name="java.class.version" value="69.0"/>
+    <property name="maven.test.failure.ignore" value="true"/>
+  </properties>
+  <testcase name="testFreeBookTransitionsToBooked" classname="net.mooctest.generated.Gen_C2_RoomTypeTest" time="0.03">
+    <system-out><![CDATA[Operation: Book Room
+Room: 101
+Result: Success
+]]></system-out>
+  </testcase>
+  <testcase name="testBookedUnsubscribeThenBookAgain" classname="net.mooctest.generated.Gen_C2_RoomTypeTest" time="0.001">
+    <system-out><![CDATA[Operation: Book Room
+Room: 101
+Result: Success
+Operation: Unsubscribe
+Room: 101
+Result: Success
+Operation: Book Room
+Room: 101
+Result: Success
+]]></system-out>
+  </testcase>
+  <testcase name="testNewRoomIsFreeState" classname="net.mooctest.generated.Gen_C2_RoomTypeTest" time="0.001"/>
+  <testcase name="testIsRoomTypeLiteralStringsReturnTrue" classname="net.mooctest.generated.Gen_C2_RoomTypeTest" time="0.002"/>
+  <testcase name="testFreeUnsubscribeThrowsIllegalStateException" classname="net.mooctest.generated.Gen_C2_RoomTypeTest" time="0.003"/>
+  <testcase name="testIsRoomTypeAdvancedReturnsTrue" classname="net.mooctest.generated.Gen_C2_RoomTypeTest" time="0.001"/>
+  <testcase name="testFreeCheckInTransitionsToCheckIn" classname="net.mooctest.generated.Gen_C2_RoomTypeTest" time="0.002">
+    <system-out><![CDATA[Operation: Check In
+Room: 101
+Result: Success
+]]></system-out>
+  </testcase>
+  <testcase name="testBookedUnsubscribeTransitionsToFree" classname="net.mooctest.generated.Gen_C2_RoomTypeTest" time="0.001">
+    <system-out><![CDATA[Operation: Book Room
+Room: 101
+Result: Success
+Operation: Unsubscribe
+Room: 101
+Result: Success
+]]></system-out>
+  </testcase>
+  <testcase name="testIsRoomTypeCaseSensitiveReturnsFalse" classname="net.mooctest.generated.Gen_C2_RoomTypeTest" time="0.0"/>
+  <testcase name="testIsRoomTypeEmptyStringReturnsFalse" classname="net.mooctest.generated.Gen_C2_RoomTypeTest" time="0.0"/>
+  <testcase name="testBookedBookThrowsIllegalStateException" classname="net.mooctest.generated.Gen_C2_RoomTypeTest" time="0.002">
+    <system-out><![CDATA[Operation: Book Room
+Room: 101
+Result: Success
+]]></system-out>
+  </testcase>
+  <testcase name="testIsRoomTypeWithWhitespaceReturnsFalse" classname="net.mooctest.generated.Gen_C2_RoomTypeTest" time="0.0"/>
+  <testcase name="testIsRoomTypeStandardReturnsTrue" classname="net.mooctest.generated.Gen_C2_RoomTypeTest" time="0.0"/>
+  <testcase name="testCheckInCheckOutTransitionsToFree" classname="net.mooctest.generated.Gen_C2_RoomTypeTest" time="0.001">
+    <system-out><![CDATA[Operation: Check In
+Room: 101
+Result: Success
+Operation: Check Out
+Room: 101
+Result: Success
+]]></system-out>
+  </testcase>
+  <testcase name="testIsRoomTypeDeluxeReturnsTrue" classname="net.mooctest.generated.Gen_C2_RoomTypeTest" time="0.001"/>
+  <testcase name="testCheckInBookThrowsIllegalStateException" classname="net.mooctest.generated.Gen_C2_RoomTypeTest" time="0.001">
+    <system-out><![CDATA[Operation: Check In
+Room: 101
+Result: Success
+]]></system-out>
+  </testcase>
+  <testcase name="testBookedCheckOutThrowsIllegalStateException" classname="net.mooctest.generated.Gen_C2_RoomTypeTest" time="0.001">
+    <system-out><![CDATA[Operation: Book Room
+Room: 101
+Result: Success
+]]></system-out>
+  </testcase>
+  <testcase name="testCheckInUnsubscribeThrowsIllegalStateException" classname="net.mooctest.generated.Gen_C2_RoomTypeTest" time="0.001">
+    <system-out><![CDATA[Operation: Check In
+Room: 101
+Result: Success
+]]></system-out>
+  </testcase>
+  <testcase name="testFreeCheckOutThrowsIllegalStateException" classname="net.mooctest.generated.Gen_C2_RoomTypeTest" time="0.001"/>
+  <testcase name="testIsRoomTypeUnknownTypeReturnsFalse" classname="net.mooctest.generated.Gen_C2_RoomTypeTest" time="0.001"/>
+  <testcase name="testBookedCheckInTransitionsToCheckIn" classname="net.mooctest.generated.Gen_C2_RoomTypeTest" time="0.001">
+    <system-out><![CDATA[Operation: Book Room
+Room: 101
+Result: Success
+Operation: Check In
+Room: 101
+Result: Success
+]]></system-out>
+  </testcase>
+  <testcase name="testIsRoomTypeNullReturnsFalse" classname="net.mooctest.generated.Gen_C2_RoomTypeTest" time="0.001"/>
+  <testcase name="testCheckInCheckInThrowsIllegalStateException" classname="net.mooctest.generated.Gen_C2_RoomTypeTest" time="0.001">
+    <system-out><![CDATA[Operation: Check In
+Room: 101
+Result: Success
+]]></system-out>
+  </testcase>
+  <testcase name="testFullCycleFreeBookedCheckInFree" classname="net.mooctest.generated.Gen_C2_RoomTypeTest" time="0.0">
+    <system-out><![CDATA[Operation: Book Room
+Room: 101
+Result: Success
+Operation: Check In
+Room: 101
+Result: Success
+Operation: Check Out
+Room: 101
+Result: Success
+]]></system-out>
+  </testcase>
+</testsuite>

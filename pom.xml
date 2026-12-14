@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>net.mooctest</groupId>
+  <artifactId>hotel</artifactId>
+  <version>1.0</version>
+  <packaging>jar</packaging>
+  <name>Hotel</name>
+  <description>被测软件：房间预订 / 入住管理。源码不做改动，本 pom 只提供构建与测量配置。</description>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+    <!-- 用 release 17 编译，屏蔽 JDK 25 的 class 文件版本问题（JaCoCo/PIT 对 v69 支持不稳定） -->
+    <maven.compiler.release>17</maven.compiler.release>
+    <jacoco.version>0.8.15</jacoco.version>
+    <pitest.version>1.17.2</pitest.version>
+  </properties>
+
+  <dependencies>
+    <!-- 项目自带的 HotelTest 是 JUnit 4 写的，必须保留 junit4 依赖 -->
+    <dependency>
+      <groupId>junit</groupId>
+      <artifactId>junit</artifactId>
+      <version>4.13.2</version>
+      <scope>test</scope>
+    </dependency>
+    <!-- LLM 生成的测试统一用 JUnit 5 -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>5.10.2</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.2.5</version>
+        <configuration>
+          <trimStackTrace>false</trimStackTrace>
+        </configuration>
+      </plugin>
+
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>${jacoco.version}</version>
+        <executions>
+          <execution>
+            <id>prepare-agent</id>
+            <goals><goal>prepare-agent</goal></goals>
+          </execution>
+          <execution>
+            <id>report</id>
+            <phase>test</phase>
+            <goals><goal>report</goal></goals>
+          </execution>
+        </executions>
+      </plugin>
+
+      <plugin>
+        <groupId>org.pitest</groupId>
+        <artifactId>pitest-maven</artifactId>
+        <version>${pitest.version}</version>
+        <dependencies>
+          <dependency>
+            <groupId>org.pitest</groupId>
+            <artifactId>pitest-junit5-plugin</artifactId>
+            <version>1.2.2</version>
+          </dependency>
+        </dependencies>
+        <configuration>
+          <outputFormats>
+            <outputFormat>XML</outputFormat>
+            <outputFormat>CSV</outputFormat>
+          </outputFormats>
+          <timestampedReports>false</timestampedReports>
+          <mutators><mutator>DEFAULTS</mutator></mutators>
+          <timeoutConst>10000</timeoutConst>
+          <withHistory>false</withHistory>
+          <verbose>false</verbose>
+          <!-- 排除项目自带的 HotelTest，测量只针对 LLM 生成的测试类 -->
+          <excludedTestClasses>
+            <param>net.mooctest.HotelTest</param>
+          </excludedTestClasses>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

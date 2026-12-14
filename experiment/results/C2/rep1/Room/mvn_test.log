@@ -1,0 +1,71 @@
+Operation: Check In
+Room: 0
+Result: Success
+Operation: Book Room
+Room: 0
+Result: Success
+Operation: Check In
+Room: 0
+Result: Success
+Operation: Book Room
+Room: 0
+Result: Success
+Operation: Check In
+Room: 0
+Result: Success
+Operation: Book Room
+Room: 0
+Result: Success
+Operation: Check In
+Room: 0
+Result: Success
+Operation: Book Room
+Room: 0
+Result: Success
+Operation: Check In
+Room: 0
+Result: Success
+Operation: Check In
+Room: 0
+Result: Success
+Operation: Check Out
+Room: 0
+Result: Success
+Operation: Book Room
+Room: 0
+Result: Success
+Operation: Unsubscribe
+Room: 0
+Result: Success
+Operation: Book Room
+Room: 0
+Result: Success
+Operation: Check In
+Room: 0
+Result: Success
+Operation: Check Out
+Room: 0
+Result: Success
+Operation: Book Room
+Room: 0
+Result: Success
+Operation: Unsubscribe
+Room: 0
+Result: Success
+[ERROR] Tests run: 26, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.095 s <<< FAILURE! -- in net.mooctest.generated.Gen_C2_RoomTest
+[ERROR] net.mooctest.generated.Gen_C2_RoomTest.testSetRoomCodeAcceptsValidCodes -- Time elapsed: 0.004 s <<< ERROR!
+java.lang.IllegalArgumentException: Illegal RoomCode: 500
+	at net.mooctest.Room.setRoomCode(Room.java:44)
+	at net.mooctest.generated.Gen_C2_RoomTest.testSetRoomCodeAcceptsValidCodes(Gen_C2_RoomTest.java:29)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+
+[ERROR] Errors: 
+[ERROR]   Gen_C2_RoomTest.testSetRoomCodeAcceptsValidCodes:29 ? IllegalArgument Illegal RoomCode: 500
+[ERROR] Tests run: 26, Failures: 0, Errors: 1, Skipped: 0
+[ERROR] 
+
+Please refer to D:\hotel-study\target\surefire-reports for the individual test results.
+Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+

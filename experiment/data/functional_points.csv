@@ -1,0 +1,41 @@
+﻿fp_id,class,category,feature,evidence_file,evidence_lines,spec_source
+FP-H01,Hotel,异常处理,"queryRoom：房间号不存在时抛出 IllegalArgumentException，消息包含 ""Room not exist: "" + 房间号。",Hotel.java,61-62,Javadoc L48-51
+FP-H02,Hotel,正常路径,"queryRoom：房间号存在时把该房间的信息（toString）打印到标准输出。",Hotel.java,64,Javadoc L48-51
+FP-H03,Hotel,异常处理,"addRoom：房间号已存在时抛出 IllegalArgumentException，消息包含 ""Room Exist:"" + 房间号。",Hotel.java,183-184,Javadoc L169-180
+FP-H04,Hotel,数值计算,"addRoom：价格基础值为 100，可住人数每超过 1 人增加 20，标准房不加成。",Hotel.java,187-188,Javadoc L172-175
+FP-H05,Hotel,数值计算,"addRoom：高级房在基础价格上乘以 1.5。",Hotel.java,189-190,Javadoc L172-175
+FP-H06,Hotel,数值计算,"addRoom：豪华房在基础价格上乘以 2。",Hotel.java,191-192,Javadoc L172-175
+FP-H07,Hotel,异常处理,"removeRoomFromList：房间号不存在时抛出 IllegalArgumentException，消息包含 ""Room not Exist:"" + 房间号。",Hotel.java,210-211,Javadoc L198-202
+FP-H08,Hotel,正常路径,"removeRoomFromList：房间存在时该房间从 Hotel.rooms 中被移除。",Hotel.java,213,Javadoc L198-202
+FP-H09,Hotel,正常路径,"getFreeRooms：只返回当前状态为 Free 的房间，其他状态的房间不出现在结果里。",Hotel.java,152-155,Javadoc L143-149
+FP-H10,Hotel,排序,"getFreeRooms：结果按房间类型优先级降序排列，即豪华房、高级房、标准房。",Hotel.java,161,143-149
+FP-H11,Hotel,排序,"getFreeRooms：同一类型内部按价格从高到低排列。",Hotel.java,139,143-149
+FP-H12,Hotel,排序,"printAllRoomsInfo：输出顺序依次按房间状态（空闲优先）、房间类型、价格降序、房间号降序决定。",Hotel.java,102-109,73-79
+FP-R01,Room,校验,"setRoomCode：100 以上、999 以下的合法房间号被接受并写入字段。",Room.java,45,Javadoc L39-41
+FP-R02,Room,校验,"setRoomCode：房间号小于等于 100、大于 999 或十进制表示中包含 ""00"" 时抛出 IllegalArgumentException。",Room.java,43-44,Javadoc L39-41
+FP-R03,Room,校验,"setType：房间类型不是标准房/高级房/豪华房三者之一时抛出 IllegalArgumentException。",Room.java,53-54,Javadoc L48-51
+FP-R04,Room,校验,"setCapacity：可住人数小于 1 或大于 10 时抛出 IllegalArgumentException。",Room.java,59-60,Javadoc L58
+FP-R05,Room,校验,"setPrice：价格小于等于 0 时抛出 IllegalArgumentException。",Room.java,68-69,Javadoc L64-66
+FP-R06,Room,校验,"setPrice：价格的小数部分超过两位时抛出 IllegalArgumentException。",Room.java,70-71,Javadoc L64-66
+FP-R07,Room,格式化,"toString：输出包含 RoomCode、RoomType、Capacity、当前状态名与 Price 五项信息。",Room.java,101-105,无（由实现确定）
+FP-M01,Manager,异常处理,"checkIn：房间号在 Hotel.rooms 中不存在时抛出 NullPointerException。",Manager.java,15-16,Javadoc L7-12
+FP-M02,Manager,数值计算,"checkIn：入住天数大于 7 时按房价 × 天数 × 0.8 结算。",Manager.java,19-20,Javadoc L7-12
+FP-M03,Manager,数值计算,"checkIn：入住天数在 4 到 7 之间（含两端）按房价 × 天数 × 0.9 结算。",Manager.java,21-22,Javadoc L7-12
+FP-M04,Manager,数值计算,"checkIn：入住天数在 1 到 3 之间按房价 × 天数 原价结算。",Manager.java,23-24,Javadoc L7-12
+FP-M05,Manager,异常处理,"checkIn：入住天数小于等于 0 时抛出 IllegalArgumentException。",Manager.java,25-26,Javadoc L7-12
+FP-M06,Manager,数值计算,"transferPrice：先把价格四舍五入取整，再转换为罗马数字字符串。",Manager.java,33-34,Javadoc L29-31
+FP-M07,Manager,边界,"transferPrice：取整后小于 0 或大于 3999 时返回 null。",Manager.java,42-43,Javadoc L29-31
+FP-T01,RoomType,正常路径,"isRoomType：三个合法类型常量返回 true。",RoomType.java,9,无（由实现确定）
+FP-T02,RoomType,校验,"isRoomType：任何其他字符串返回 false（不抛异常）。",RoomType.java,10-12,无（由实现确定）
+FP-F01,FreeTimeState,状态迁移,"空闲状态下 book() 成功后房间状态变为预订态 Booked。",FreeTimeState.java,6-11,状态机
+FP-F02,FreeTimeState,状态迁移,"空闲状态下 unsubscribe() 抛出 IllegalStateException。",FreeTimeState.java,13,状态机
+FP-F03,FreeTimeState,状态迁移,"空闲状态下 checkIn() 成功后房间状态变为入住态 CheckIn。",FreeTimeState.java,16-21,状态机
+FP-F04,FreeTimeState,状态迁移,"空闲状态下 checkOut() 抛出 IllegalStateException。",FreeTimeState.java,24,状态机
+FP-B01,BookedState,状态迁移,"预订状态下 book() 抛出 IllegalStateException。",BookedState.java,8,状态机
+FP-B02,BookedState,状态迁移,"预订状态下 unsubscribe() 成功后房间状态回到空闲态 Free。",BookedState.java,11-16,状态机
+FP-B03,BookedState,状态迁移,"预订状态下 checkIn() 成功后房间状态变为入住态 CheckIn。",BookedState.java,18-23,状态机
+FP-B04,BookedState,状态迁移,"预订状态下 checkOut() 抛出 IllegalStateException。",BookedState.java,26,状态机
+FP-C01,CheckInState,状态迁移,"入住状态下 book() 抛出 IllegalStateException。",CheckInState.java,8,状态机
+FP-C02,CheckInState,状态迁移,"入住状态下 unsubscribe() 抛出 IllegalStateException。",CheckInState.java,12,状态机
+FP-C03,CheckInState,状态迁移,"入住状态下 checkIn() 再次调用抛出 IllegalStateException。",CheckInState.java,16,状态机
+FP-C04,CheckInState,状态迁移,"入住状态下 checkOut() 成功后房间状态回到空闲态 Free。",CheckInState.java,19-24,状态机

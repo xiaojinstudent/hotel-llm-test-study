@@ -1,0 +1,332 @@
+{
+  "conditions": {
+    "C0": {
+      "runs": 21,
+      "compile_rate": 100.0,
+      "suite_pass_rate": 85.7,
+      "line_cov": {
+        "n": 21,
+        "mean": 96.3,
+        "median": 100.0,
+        "sd": 8.9
+      },
+      "branch_cov": {
+        "n": 12,
+        "mean": 98.0,
+        "median": 100.0,
+        "sd": 2.4
+      },
+      "fp_cov": {
+        "n": 21,
+        "mean": 100.0,
+        "median": 100.0,
+        "sd": 0.0
+      },
+      "mutation": {
+        "n": 21,
+        "mean": 92.3,
+        "median": 100.0,
+        "sd": 16.7
+      },
+      "mutation_n": 21,
+      "tokens": {
+        "n": 21,
+        "mean": 4573.3,
+        "median": 4578.0,
+        "sd": 451.9
+      },
+      "mutants": {
+        "n": 21,
+        "mean": 20.0,
+        "median": 5.0,
+        "sd": 20.3
+      },
+      "note_counts": {
+        "pruned": 3,
+        "unprunable": 0,
+        "compile_error": 0,
+        "clean": 18
+      }
+    },
+    "C1": {
+      "runs": 21,
+      "compile_rate": 95.2,
+      "suite_pass_rate": 85.7,
+      "line_cov": {
+        "n": 20,
+        "mean": 96.1,
+        "median": 100.0,
+        "sd": 9.1
+      },
+      "branch_cov": {
+        "n": 12,
+        "mean": 98.0,
+        "median": 100.0,
+        "sd": 2.4
+      },
+      "fp_cov": {
+        "n": 21,
+        "mean": 95.2,
+        "median": 100.0,
+        "sd": 21.8
+      },
+      "mutation": {
+        "n": 20,
+        "mean": 88.7,
+        "median": 100.0,
+        "sd": 21.1
+      },
+      "mutation_n": 20,
+      "tokens": {
+        "n": 21,
+        "mean": 5082.8,
+        "median": 5050.0,
+        "sd": 382.6
+      },
+      "mutants": {
+        "n": 20,
+        "mean": 20.8,
+        "median": 5.0,
+        "sd": 20.5
+      },
+      "note_counts": {
+        "pruned": 2,
+        "unprunable": 0,
+        "compile_error": 1,
+        "clean": 18
+      }
+    },
+    "C2": {
+      "runs": 21,
+      "compile_rate": 100.0,
+      "suite_pass_rate": 71.4,
+      "line_cov": {
+        "n": 21,
+        "mean": 96.3,
+        "median": 100.0,
+        "sd": 8.9
+      },
+      "branch_cov": {
+        "n": 12,
+        "mean": 99.0,
+        "median": 100.0,
+        "sd": 1.8
+      },
+      "fp_cov": {
+        "n": 21,
+        "mean": 100.0,
+        "median": 100.0,
+        "sd": 0.0
+      },
+      "mutation": {
+        "n": 21,
+        "mean": 90.8,
+        "median": 100.0,
+        "sd": 17.1
+      },
+      "mutation_n": 21,
+      "tokens": {
+        "n": 21,
+        "mean": 6703.9,
+        "median": 6445.0,
+        "sd": 734.4
+      },
+      "mutants": {
+        "n": 21,
+        "mean": 20.0,
+        "median": 5.0,
+        "sd": 20.3
+      },
+      "note_counts": {
+        "pruned": 6,
+        "unprunable": 0,
+        "compile_error": 0,
+        "clean": 15
+      }
+    }
+  },
+  "per_class": {
+    "C0": {
+      "Hotel": {
+        "fp": 100.0,
+        "line": 99.0,
+        "mut": 52.5
+      },
+      "Room": {
+        "fp": 100.0,
+        "line": 100.0,
+        "mut": 96.9
+      },
+      "Manager": {
+        "fp": 100.0,
+        "line": 100.0,
+        "mut": 96.7
+      },
+      "RoomType": {
+        "fp": 100.0,
+        "line": 75.0,
+        "mut": 100.0
+      },
+      "FreeTimeState": {
+        "fp": 100.0,
+        "line": 100.0,
+        "mut": 100.0
+      },
+      "BookedState": {
+        "fp": 100.0,
+        "line": 100.0,
+        "mut": 100.0
+      },
+      "CheckInState": {
+        "fp": 100.0,
+        "line": 100.0,
+        "mut": 100.0
+      }
+    },
+    "C1": {
+      "Hotel": {
+        "fp": 100.0,
+        "line": 99.0,
+        "mut": 44.1
+      },
+      "Room": {
+        "fp": 100.0,
+        "line": 100.0,
+        "mut": 96.9
+      },
+      "Manager": {
+        "fp": 100.0,
+        "line": 100.0,
+        "mut": 96.7
+      },
+      "RoomType": {
+        "fp": 100.0,
+        "line": 75.0,
+        "mut": 100.0
+      },
+      "FreeTimeState": {
+        "fp": 100.0,
+        "line": 100.0,
+        "mut": 100.0
+      },
+      "BookedState": {
+        "fp": 100.0,
+        "line": 100.0,
+        "mut": 100.0
+      },
+      "CheckInState": {
+        "fp": 100.0,
+        "line": 100.0,
+        "mut": 100.0
+      }
+    },
+    "C2": {
+      "Hotel": {
+        "fp": 100.0,
+        "line": 99.0,
+        "mut": 50.8
+      },
+      "Room": {
+        "fp": 100.0,
+        "line": 100.0,
+        "mut": 90.6
+      },
+      "Manager": {
+        "fp": 100.0,
+        "line": 100.0,
+        "mut": 93.3
+      },
+      "RoomType": {
+        "fp": 100.0,
+        "line": 75.0,
+        "mut": 100.0
+      },
+      "FreeTimeState": {
+        "fp": 100.0,
+        "line": 100.0,
+        "mut": 100.0
+      },
+      "BookedState": {
+        "fp": 100.0,
+        "line": 100.0,
+        "mut": 100.0
+      },
+      "CheckInState": {
+        "fp": 100.0,
+        "line": 100.0,
+        "mut": 100.0
+      }
+    }
+  },
+  "sign_tests": {
+    "fp:C0>C2": {
+      "wins": 0,
+      "losses": 0,
+      "p": null,
+      "n": 0
+    },
+    "fp:C0>C1": {
+      "wins": 0,
+      "losses": 0,
+      "p": null,
+      "n": 0
+    },
+    "fp:C1>C2": {
+      "wins": 0,
+      "losses": 0,
+      "p": null,
+      "n": 0
+    },
+    "line:C0>C2": {
+      "wins": 0,
+      "losses": 0,
+      "p": null,
+      "n": 0
+    },
+    "line:C0>C1": {
+      "wins": 0,
+      "losses": 0,
+      "p": null,
+      "n": 0
+    },
+    "line:C1>C2": {
+      "wins": 0,
+      "losses": 0,
+      "p": null,
+      "n": 0
+    },
+    "mut:C0>C2": {
+      "wins": 3,
+      "losses": 0,
+      "p": 0.25,
+      "n": 3
+    },
+    "mut:C0>C1": {
+      "wins": 1,
+      "losses": 0,
+      "p": 1.0,
+      "n": 1
+    },
+    "mut:C1>C2": {
+      "wins": 2,
+      "losses": 1,
+      "p": 1.0,
+      "n": 3
+    }
+  },
+  "classes": [
+    "BookedState",
+    "CheckInState",
+    "FreeTimeState",
+    "Hotel",
+    "Manager",
+    "Room",
+    "RoomType"
+  ],
+  "total_runs": 63,
+  "cost_per_point": {
+    "C0": null,
+    "C1": null,
+    "C2": null
+  }
+}

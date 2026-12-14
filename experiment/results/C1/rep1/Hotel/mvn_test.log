@@ -1,0 +1,19 @@
+RoomCode: 107
+RoomType: Standard Room
+Capacity: 1
+RoomState: Free
+Price: 100.0
+RoomCode: 114
+RoomType: Deluxe Room
+Capacity: 2
+RoomState: Free
+Price: 240.0
+RoomCode: 113
+RoomType: Standard Room
+Capacity: 1
+RoomState: Free
+Price: 100.0
+Operation: Book Room
+Room: 110
+Result: Success
+

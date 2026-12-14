@@ -1,0 +1,90 @@
+Operation: Check In
+Room: 101
+Result: Success
+Operation: Check In
+Room: 101
+Result: Success
+Operation: Check In
+Room: 101
+Result: Success
+Operation: Check In
+Room: 101
+Result: Success
+Operation: Check Out
+Room: 101
+Result: Success
+Operation: Book Room
+Room: 101
+Result: Success
+Operation: Check In
+Room: 101
+Result: Success
+Operation: Book Room
+Room: 102
+Result: Success
+Operation: Check In
+Room: 103
+Result: Success
+Operation: Book Room
+Room: 101
+Result: Success
+Operation: Book Room
+Room: 101
+Result: Success
+Operation: Unsubscribe
+Room: 101
+Result: Success
+Operation: Book Room
+Room: 101
+Result: Success
+Operation: Check In
+Room: 101
+Result: Success
+Operation: Check In
+Room: 101
+Result: Success
+Operation: Book Room
+Room: 102
+Result: Success
+Operation: Check In
+Room: 103
+Result: Success
+Operation: Book Room
+Room: 101
+Result: Success
+Operation: Check In
+Room: 101
+Result: Success
+[ERROR] Tests run: 29, Failures: 1, Errors: 1, Skipped: 0, Time elapsed: 0.102 s <<< FAILURE! -- in net.mooctest.generated.Gen_C2_HotelTest
+[ERROR] net.mooctest.generated.Gen_C2_HotelTest.printAllRoomsInfo_sortedByStateThenTypeThenPriceThenCode -- Time elapsed: 0.006 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Booked room should be printed before CheckIn room ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at net.mooctest.generated.Gen_C2_HotelTest.printAllRoomsInfo_sortedByStateThenTypeThenPriceThenCode(Gen_C2_HotelTest.java:170)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+
+[ERROR] net.mooctest.generated.Gen_C2_HotelTest.manager_checkIn_discountBoundaries -- Time elapsed: 0.001 s <<< ERROR!
+java.lang.IllegalStateException: Cannot check in under current state, RoomState: CheckIn
+	at net.mooctest.CheckInState.checkIn(CheckInState.java:16)
+	at net.mooctest.Room.checkIn(Room.java:32)
+	at net.mooctest.Manager.checkIn(Manager.java:18)
+	at net.mooctest.generated.Gen_C2_HotelTest.manager_checkIn_discountBoundaries(Gen_C2_HotelTest.java:307)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+
+[ERROR] Failures: 
+[ERROR]   Gen_C2_HotelTest.printAllRoomsInfo_sortedByStateThenTypeThenPriceThenCode:170 Booked room should be printed before CheckIn room ==> expected: <true> but was: <false>
+[ERROR] Errors: 
+[ERROR]   Gen_C2_HotelTest.manager_checkIn_discountBoundaries:307 ? IllegalState Cannot check in under current state, RoomState: CheckIn
+[ERROR] Tests run: 29, Failures: 1, Errors: 1, Skipped: 0
+[ERROR] There are test failures.
+
+Please refer to D:\hotel-study\target\surefire-reports for the individual test results.
+Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+

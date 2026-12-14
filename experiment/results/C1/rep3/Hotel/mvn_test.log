@@ -1,0 +1,19 @@
+RoomCode: 101
+RoomType: Standard Room
+Capacity: 1
+RoomState: Free
+Price: 100.0
+RoomCode: 102
+RoomType: Deluxe Room
+Capacity: 2
+RoomState: Free
+Price: 240.0
+RoomCode: 101
+RoomType: Standard Room
+Capacity: 1
+RoomState: Free
+Price: 100.0
+Operation: Book Room
+Room: 101
+Result: Success
+

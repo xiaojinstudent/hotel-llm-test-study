@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+失败归因：从每个红套件的 mvn_test.log 里抽出失败方法名与断言消息，
+按「规格与实现冲突（真阳性）」/「测试自身问题」归类。
+
+输出 report/triage.md，供报告第 4 节逐条引用。
+
+用法  python experiment/triage.py
+"""
+
+import csv
+import re
+from collections import Counter, defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RES = ROOT / "experiment/results"
+OUT = ROOT / "report/triage.md"
+
+# 已知的注释-实现不一致，用来给失败打标签
+KNOWN = [
+    (r"printAllRoomsInfo|roomState|getValue|sort|order", "D1 状态排序（注释 空闲→预定→入住，实现 空闲→入住→预定）"),
+    (r"removeRoom.*(State|Exception|NonFree)|removeRoomFromList", "D2 删除时缺状态检查（注释承诺抛异常，实现没有）"),
+    (r"addRoom.*Capacity|capacity.*4|Capacity.*Boundary", "D3 人数上限（注释 4 人，实现允许 10）"),
+    (r"transferPrice|Roman|roman", "D5 罗马数字边界"),
+]
+
+LINE = re.compile(r"^\[ERROR\]\s+([\w.$]+)\.([\w$]+)\s+--\s+Time elapsed.*?<<<\s+(FAILURE|ERROR)!")
+NUM = re.compile(r"^\s+at\s")
+
+
+def load_rows():
+    f = RES / "results.csv"
+    if not f.exists():
+        raise SystemExit(f"没有 {f}")
+    return [r for r in csv.DictReader(open(f, encoding="utf-8-sig"))
+            if not (r.get("model") or "").startswith("fixture")]
+
+
+def parse_log(path):
+    """返回 [(method, message)]。message 取失败方法堆栈的第一行非 'at ' 内容。"""
+    if not path.exists():
+        return []
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    out, cur = [], None
+    for i, ln in enumerate(lines):
+        m = LINE.search(ln)
+        if m:
+            cur = [m.group(2), ""]
+            out.append(cur)
+            continue
+        if cur is not None and not cur[1]:
+            s = ln.strip()
+            if s and not NUM.match(ln) and not s.startswith("[ERROR] net.mooctest"):
+                cur[1] = s[:220]
+    return [(a, b) for a, b in out]
+
+
+def tag_of(name, msg):
+    blob = f"{name} {msg}"
+    for pat, label in KNOWN:
+        if re.search(pat, blob, re.I):
+            return label
+    return "待人工判断"
+
+
+def main():
+    rows = load_rows()
+    per_cond = defaultdict(Counter)
+    detail = defaultdict(list)
+
+    for r in rows:
+        if r["compile_ok"] != "1" or r["suite_pass"] == "1":
+            continue
+        d = RES / r["condition"] / f"rep{r['repeat']}" / r["target"]
+        bad = parse_log(d / "mvn_test.log")
+        per_cond[r["condition"]]["红套件"] += 1
+        per_cond[r["condition"]]["失败用例"] += len(bad)
+        for name, msg in bad:
+            t = tag_of(name, msg)
+            per_cond[r["condition"]][t] += 1
+            detail[r["condition"]].append((r["target"], name, t, msg))
+
+    L = ["# 失败归因明细", "",
+         "口径：只统计编译通过但有用例失败的运行；失败方法名与断言消息取自 surefire 输出。", "",
+         "| 条件 | 红套件数 | 失败用例数 |", "|---|---|---|"]
+    for c in ("C0", "C1", "C2"):
+        L.append(f"| {c} | {per_cond[c]['红套件']} | {per_cond[c]['失败用例']} |")
+
+    L += ["", "## 按归因分类", "", "| 条件 | 归因 | 次数 |", "|---|---|---|"]
+    for c in ("C0", "C1", "C2"):
+        for k, v in per_cond[c].most_common():
+            if k in ("红套件", "失败用例"):
+                continue
+            L.append(f"| {c} | {k} | {v} |")
+
+    for c in ("C0", "C1", "C2"):
+        L += ["", f"## {c} 明细（最多 30 条）", ""]
+        for tgt, name, t, msg in detail[c][:30]:
+            L.append(f"- **{tgt}.{name}** — {t}")
+            if msg:
+                L.append(f"  - `{msg}`")
+
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text("\n".join(L), encoding="utf-8")
+    print("\n".join(L[:16]))
+    print(f"\n已写入 {OUT}")
+
+
+if __name__ == "__main__":
+    main()

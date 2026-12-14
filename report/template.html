@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>规格供给对 LLM 单元测试生成质量的影响：以 Hotel 为被测对象</title>
+<style>
+  @page { size: A4; margin: 11mm 13mm 10mm 13mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Times New Roman", "Noto Serif CJK SC", "Songti SC", serif;
+         font-size: 9.1pt; line-height: 1.43; color: #1f2328; }
+  h1 { font-size: 14.4pt; line-height: 1.26; margin: 0 0 1.5mm 0; text-align: center; }
+  .sub { text-align: center; font-size: 8.1pt; color: #5b6270; margin-bottom: 2.2mm; }
+  h2 { font-size: 10.1pt; margin: 2.3mm 0 1.1mm 0; padding-bottom: .6mm;
+       border-bottom: .6pt solid #c9ced6; }
+  h2 span.n { color: #8a8f98; margin-right: 1.4mm; font-weight: 600; }
+  p { margin: 0 0 1.3mm 0; text-align: justify; }
+  b, strong { font-weight: 600; }
+  .rq { background: #f4f6f9; border-left: 2.4pt solid #3b7dd8; padding: 1.6mm 2.3mm;
+        margin: 1.1mm 0 1.7mm; line-height: 1.40; }
+  table { border-collapse: collapse; width: 100%; font-size: 7.8pt; margin: .7mm 0 1.2mm; }
+  th, td { border: .5pt solid #c9ced6; padding: .8mm 1.15mm; text-align: center; vertical-align: middle; }
+  th { background: #eef1f5; font-weight: 600; }
+  td.l, th.l { text-align: left; }
+  .cap { font-size: 7.6pt; color: #5b6270; margin: 0 0 1.3mm 0; text-align: center; }
+  .fig { width: 100%; display: block; }
+  .note { font-size: 7.8pt; color: #5b6270; }
+  .links { font-size: 8pt; background: #f4f6f9; padding: 1.5mm 2mm; border-radius: 1mm; }
+  .page2 { page-break-before: always; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 8.3pt; }
+  ul { margin: .5mm 0 1.4mm 0; padding-left: 4.6mm; }
+  li { margin-bottom: .6mm; }
+  .kpi { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<h1>给 LLM 更多规格，它会写出更好的测试吗？<br>——以 Hotel 为被测对象的单元测试生成实验</h1>
+<div class="sub">{{SUBTITLE}}</div>
+
+<h2><span class="n">1</span>研究问题与设计</h2>
+
+<div class="rq">
+<b>RQ：</b>在<b>代码可见性完全相同</b>的前提下，把供给 LLM 的规格从「无」提升到「源码注释」再到「结构化规格清单」，
+它生成的 JUnit 5 测试在<b>功能覆盖率（指标 1）</b>、<b>JaCoCo 行/分支覆盖率（指标 2）</b>、
+<b>PIT 变异得分（指标 3）</b>、<b>编译与执行通过率（指标 4）</b>和 <b>token 消耗（指标 5）</b>上相差多少？
+当通过率下降时，失败用例是「测试写错」还是「发现了实现与规格的不一致」？
+</div>
+
+<p>LLM 生成单元测试的研究已从「能否编译」转向「测得好不好」，但工程上更实际的问题是：<b>把需求写进提示词值不值得？</b>
+已有工作指出，模型生成的测试偏重正常路径、断言偏弱，根源在于缺少可验证的行为规格，只能照着实现反推断言<sup>[1,2]</sup>；
+而覆盖率与缺陷检测能力之间只有中低相关<sup>[3]</sup>，因此「给规格→覆盖率上升」并不自动等于「测试更有用」。
+本实验把这条链路拆成三个可测的环节：覆盖多少代码（指标 2）、能杀死多少变异（指标 3）、断言是否表达需求（由指标 4 的失败构成反推）。</p>
+
+<p>Hotel 适合做这个观察：只有 {{N_CLASSES}} 个类、约 {{LOC}} 行，却同时具备<b>状态机</b>（空闲/预订/入住，12 条迁移）、
+<b>静态全局状态</b>（<code>Hotel.rooms</code>，天然制造用例间污染）和<b>注释写明的业务规则</b>（价格加成、折扣、排序优先级）。
+更关键的是它有 3 处<b>注释与实现不一致</b>：<code>printAllRoomsInfo</code> 注释要求「空闲→预定→入住」而实现排成「空闲→入住→预定」、
+<code>removeRoomFromList</code> 注释承诺非空闲状态抛异常而实现没有检查、<code>addRoom</code> 注释限定 4 人而允许到 10 人。
+这使得「测试失败」可以被区分成「模型写错」与「实现确实违背规格」——而这正是单纯比较覆盖率无法回答的部分。</p>
+
+<table>
+<tr><th class="l" style="width:14%">项目</th><th class="l">设置</th></tr>
+<tr><td class="l"><b>自变量</b></td><td class="l">规格供给 3 水平，三者看到的代码文件与顺序<b>完全一致</b>（{{N_CLASSES}} 个类全量源码）：<br>
+<b>C0 无注释源码</b>——用脚本删除全部 <code>//</code> 与 <code>/* */</code>，只剩实现；<br>
+<b>C1 含 Javadoc</b>——原始源码，注释中写明各类的约定；<br>
+<b>C2 结构化规格</b>——源码 + 功能规格清单（{{FP_TOTAL}} 条，人工核对）+ 状态迁移表（12 条）+ 测试隔离规则</td></tr>
+<tr><td class="l"><b>因变量</b></td><td class="l">指标 1 功能覆盖率（40 条功能点的代表性代码行是否被执行）、指标 2 行/分支覆盖率、
+指标 3 变异得分、指标 4 编译通过率与用例全通过率、指标 5 token（输入/输出分记）</td></tr>
+<tr><td class="l"><b>控制变量</b></td><td class="l">模型 <code>{{MODEL}}</code>（API 返回的实际模型名）、温度 {{TEMP}}、top_p 1.0、max_tokens {{MAXTOK}}；
+system prompt 主体四段（输出格式/断言要求/覆盖要求）逐字相同，仅「输入范围」段落不同；被测源码 commit 冻结；
+测试类命名、包路径、PIT 与 JaCoCo 参数全部固定</td></tr>
+<tr><td class="l"><b>重复与规模</b></td><td class="l">{{N_CLASSES}} 个类 × 3 条件 × {{REPEATS}} 次重复 = <b>{{N_RUNS}}</b> 次独立生成，每次均单独编译、执行并测变异；
+基线为 C0</td></tr>
+<tr><td class="l"><b>指标口径</b></td><td class="l">变异得分 = killed ÷ (killed + survived + no_coverage)，TIMED_OUT 单列不进分母；
+若某次生成存有失败用例，先剔除失败方法、仅对<b>通过用例子集</b>测变异得分并记录剔除数（否则红用例会把所有 mutant 误杀，得分虚高）；
+功能点覆盖由代码行代理判定，是<b>上界</b>（执行 ≠ 验证）</td></tr>
+</table>
+
+<h2><span class="n">2</span>结果</h2>
+
+<table>
+<tr><th class="l">条件</th><th>编译<br>通过率</th><th>用例全<br>通过率</th><th>功能覆盖率<br>（指标1）</th><th>行覆盖率<br>（指标2）</th><th>分支覆盖率<br>（指标2）</th><th>变异得分<br>（指标3）</th><th>平均<br>token</th></tr>
+{{TABLE_MAIN}}
+</table>
+<div class="cap">表 1　各条件指标汇总（均值，n = {{N_PER}} 次生成/条件）。变异得分括号内为取得有效变异测量的运行数</div>
+
+<img class="fig" src="fig1_metrics.svg" alt="指标对比">
+<div class="cap">图 1　三个条件在指标 1/2/3 上的表现（均值 ± 标准差）</div>
+
+<div class="page2">
+
+<h2><span class="n">3</span>分析</h2>
+
+{{ANALYSIS}}
+
+<h2><span class="n">4</span>结论与局限</h2>
+
+<p><b>回答 RQ。</b>{{CONCLUSION}}</p>
+
+<p><b>LLM 的能力边界。</b>{{BOUNDARY}}</p>
+
+<p><b>威胁与局限。</b></p>
+<ul>
+{{LIMITS}}
+</ul>
+
+<div class="links">
+<b>可复现信息。</b>代码仓库：<code>{{GH_REPO}}</code>　|　提示词全文 <code>experiment/prompts/</code>、
+功能点清单 <code>experiment/data/functional_points.csv</code>、生成测试与原始响应 <code>experiment/results/</code>、
+原始数据 <code>results.csv</code>、汇总 <code>analyze.py</code>、失败归因 <code>triage.py</code>。
+构建与测量：Maven {{MVN}} + JDK {{JDK}} + JaCoCo {{JACOCO}} + PIT {{PIT}}；模型 <code>{{MODEL}}</code>，调用日期 {{DATE}}。
+</div>
+
+</div>
+</body>
+</html>

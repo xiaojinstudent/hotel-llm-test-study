@@ -1,0 +1,35 @@
+Operation: Book Room
+Room: 101
+Result: Success
+[ERROR] Tests run: 12, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.071 s <<< FAILURE! -- in net.mooctest.generated.Gen_C1_CheckInStateTest
+[ERROR] net.mooctest.generated.Gen_C1_CheckInStateTest.testBookAfterCheckOutThrowsBecauseRoomIsFree -- Time elapsed: 0.028 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected java.lang.IllegalStateException to be thrown, but nothing was thrown.
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:73)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3115)
+	at net.mooctest.generated.Gen_C1_CheckInStateTest.testBookAfterCheckOutThrowsBecauseRoomIsFree(Gen_C1_CheckInStateTest.java:107)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+
+[ERROR] net.mooctest.generated.Gen_C1_CheckInStateTest.testCheckInAfterCheckOutThrowsBecauseRoomIsFree -- Time elapsed: 0.002 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected java.lang.IllegalStateException to be thrown, but nothing was thrown.
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:152)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:73)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3115)
+	at net.mooctest.generated.Gen_C1_CheckInStateTest.testCheckInAfterCheckOutThrowsBecauseRoomIsFree(Gen_C1_CheckInStateTest.java:116)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+
+[ERROR] Failures: 
+[ERROR]   Gen_C1_CheckInStateTest.testBookAfterCheckOutThrowsBecauseRoomIsFree:107 Expected java.lang.IllegalStateException to be thrown, but nothing was thrown.
+[ERROR]   Gen_C1_CheckInStateTest.testCheckInAfterCheckOutThrowsBecauseRoomIsFree:116 Expected java.lang.IllegalStateException to be thrown, but nothing was thrown.
+[ERROR] Tests run: 12, Failures: 2, Errors: 0, Skipped: 0
+[ERROR] There are test failures.
+
+Please refer to D:\hotel-study\target\surefire-reports for the individual test results.
+Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+

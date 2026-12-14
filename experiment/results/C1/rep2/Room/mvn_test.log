@@ -1,0 +1,25 @@
+Operation: Book Room
+Room: 101
+Result: Success
+Operation: Check In
+Room: 101
+Result: Success
+Operation: Check Out
+Room: 101
+Result: Success
+Operation: Book Room
+Room: 101
+Result: Success
+Operation: Unsubscribe
+Room: 101
+Result: Success
+Operation: Check In
+Room: 101
+Result: Success
+Operation: Book Room
+Room: 101
+Result: Success
+Operation: Check In
+Room: 101
+Result: Success
+

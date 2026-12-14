@@ -1,0 +1,10 @@
+【被测类】
+${FQCN}
+
+【项目源码（共 ${N_FILES} 个文件）】
+```java
+${CODE}
+```
+${SPEC_BLOCK}
+【输出要求】
+请输出测试文件 ${TEST_CLASS}.java，包名 net.mooctest.generated，只输出一个 ```java 代码块。

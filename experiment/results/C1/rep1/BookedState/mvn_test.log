@@ -1,0 +1,22 @@
+[ERROR] COMPILATION ERROR : 
+[ERROR] /D:/hotel-study/src/test/java/net/mooctest/generated/Gen_C1_BookedStateTest.java:[66,9] �Ҳ�������
+  ����:   �� RoomState
+  λ��: �� net.mooctest.generated.Gen_C1_BookedStateTest
+[ERROR] /D:/hotel-study/src/test/java/net/mooctest/generated/Gen_C1_BookedStateTest.java:[80,9] �Ҳ�������
+  ����:   �� RoomState
+  λ��: �� net.mooctest.generated.Gen_C1_BookedStateTest
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.15.0:testCompile (default-testCompile) on project hotel: Compilation failure: Compilation failure: 
+[ERROR] /D:/hotel-study/src/test/java/net/mooctest/generated/Gen_C1_BookedStateTest.java:[66,9] �Ҳ�������
+[ERROR]   ����:   �� RoomState
+[ERROR]   λ��: �� net.mooctest.generated.Gen_C1_BookedStateTest
+[ERROR] /D:/hotel-study/src/test/java/net/mooctest/generated/Gen_C1_BookedStateTest.java:[80,9] �Ҳ�������
+[ERROR]   ����:   �� RoomState
+[ERROR]   λ��: �� net.mooctest.generated.Gen_C1_BookedStateTest
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+

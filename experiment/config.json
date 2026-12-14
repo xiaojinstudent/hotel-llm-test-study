@@ -1,0 +1,45 @@
+{
+  "project_dir": "D:/hotel-study",
+  "test_package": "net.mooctest.generated",
+  "test_class_prefix": "Gen",
+  "repeats": 3,
+  "conditions": ["C0", "C1", "C2"],
+  "group": "第 __ 组",
+  "members": "成员：__",
+  "github_repo": "https://github.com/USER/REPO",
+  "provider": {
+    "type": "openai-compatible",
+    "base_url": "https://api.deepseek.com/v1",
+    "api_key_env": "DEEPSEEK_API_KEY",
+    "model": "deepseek-chat",
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_tokens": 8192,
+    "timeout": 900,
+    "max_retries": 3
+  },
+  "limits": {
+    "min_tests": 8,
+    "max_tests": 30
+  },
+  "pit": {
+    "mutators": "DEFAULTS",
+    "timeout_const": 10000,
+    "timeout": 900
+  },
+  "state_spec_file": "experiment/specs/state_machine.md",
+  "context": {
+    "_note": "三个条件看到的代码完全相同（全项目 7 个类），差别只在规格信息量：C0 去注释，C1 含 Javadoc，C2 再加结构化规格清单与隔离规则。这样被测类总能被合法构造，比较的才是规格而非魔法字符串。",
+    "source_glob": "src/main/java/net/mooctest/*.java",
+    "strip_comments": {"C0": true, "C1": false, "C2": false}
+  },
+  "targets": [
+    {"class": "Hotel", "fqcn": "net.mooctest.Hotel", "source": "src/main/java/net/mooctest/Hotel.java"},
+    {"class": "Room", "fqcn": "net.mooctest.Room", "source": "src/main/java/net/mooctest/Room.java"},
+    {"class": "Manager", "fqcn": "net.mooctest.Manager", "source": "src/main/java/net/mooctest/Manager.java"},
+    {"class": "RoomType", "fqcn": "net.mooctest.RoomType", "source": "src/main/java/net/mooctest/RoomType.java"},
+    {"class": "FreeTimeState", "fqcn": "net.mooctest.FreeTimeState", "source": "src/main/java/net/mooctest/FreeTimeState.java"},
+    {"class": "BookedState", "fqcn": "net.mooctest.BookedState", "source": "src/main/java/net/mooctest/BookedState.java"},
+    {"class": "CheckInState", "fqcn": "net.mooctest.CheckInState", "source": "src/main/java/net/mooctest/CheckInState.java"}
+  ]
+}

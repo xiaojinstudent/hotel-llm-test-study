@@ -1,0 +1,41 @@
+RoomCode: 107
+RoomType: Standard Room
+Capacity: 1
+RoomState: Free
+Price: 100.0
+Operation: Book Room
+Room: 112
+Result: Success
+RoomCode: 117
+RoomType: Deluxe Room
+Capacity: 2
+RoomState: Free
+Price: 240.0
+RoomCode: 116
+RoomType: Standard Room
+Capacity: 1
+RoomState: Free
+Price: 100.0
+2147483647
+[ERROR] Tests run: 16, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.083 s <<< FAILURE! -- in net.mooctest.generated.Gen_C0_HotelTest
+[ERROR] net.mooctest.generated.Gen_C0_HotelTest.testQueryRoomNotExistThrows -- Time elapsed: 0.004 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:31)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:183)
+	at net.mooctest.generated.Gen_C0_HotelTest.testQueryRoomNotExistThrows(Gen_C0_HotelTest.java:86)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+
+[ERROR] Failures: 
+[ERROR]   Gen_C0_HotelTest.testQueryRoomNotExistThrows:86 expected: <true> but was: <false>
+[ERROR] Tests run: 16, Failures: 1, Errors: 0, Skipped: 0
+[ERROR] There are test failures.
+
+Please refer to D:\hotel-study\target\surefire-reports for the individual test results.
+Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+

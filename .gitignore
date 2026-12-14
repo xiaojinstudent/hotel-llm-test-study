@@ -1,0 +1,22 @@
+target/
+.mvn/maven.config
+__pycache__/
+*.pyc
+
+# 大体积中间产物（可由 results.csv + 脚本重新生成）
+experiment/results/**/jacoco.xml
+experiment/results/**/mutations.xml
+report/.chrome-tmp/
+report/preview.png
+report/page*.png
+
+# 密钥与本机配置
+config.local.json
+.key
+key.txt
+.env
+
+# 报告成品保留在仓库里（report.html / 研究报告.pdf），便于直接查看；
+# 如需只保留源码，取消下面两行注释
+# report/report.html
+# report/研究报告.pdf
