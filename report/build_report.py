@@ -240,17 +240,19 @@ def build_html():
                 break
 
     fp0, fp2 = c["C0"]["fp_cov"]["mean"], c["C2"]["fp_cov"]["mean"]
-    ln0, ln2 = c["C0"]["line_cov"]["mean"], c["C2"]["line_cov"]["mean"]
-    mu0, mu2 = c["C0"]["mutation"]["mean"], c["C2"]["mutation"]["mean"]
+    ln0, ln1, ln2 = (c[k]["line_cov"]["mean"] for k in CONDS)
+    mu0, mu1, mu2 = (c[k]["mutation"]["mean"] for k in CONDS)
     pr0, pr2 = c["C0"]["suite_pass_rate"], c["C2"]["suite_pass_rate"]
 
     conclusion = (
-        f"规格供给在常用指标上<b>几乎没有正收益，甚至为负</b>：功能覆盖率（池化）{pct(extra['pooled']['C0']['fp'])} → "
-        f"{pct(extra['pooled']['C2']['fp'])}，行覆盖率 {pct(ln0)} → {pct(ln2)}，"
-        f"变异得分（每类均值）{pct(mu0)} → {pct(mu2)}（加权 {pct(extra['pooled']['C0']['mut'])} → "
-        f"{pct(extra['pooled']['C2']['mut'])}），用例全通过率 {pct(pr0)} → {pct(pr2)}，token +"
+        f"规格供给在常用指标上<b>没有正收益，部分指标为负</b>：功能覆盖率（池化）三个条件分别为 "
+        f"{pct(extra['pooled']['C0']['fp'])} / {pct(extra['pooled']['C1']['fp'])} / {pct(extra['pooled']['C2']['fp'])}，"
+        f"行覆盖率 {pct(ln0)} / {pct(ln1)} / {pct(ln2)}——指标 1 与指标 2 基本无法区分三组；"
+        f"变异得分（每类均值）{pct(mu0)} → {pct(mu1)} → {pct(mu2)}（加权 "
+        f"{pct(extra['pooled']['C0']['mut'])} / {pct(extra['pooled']['C1']['mut'])} / {pct(extra['pooled']['C2']['mut'])}）呈反向；"
+        f"用例全通过率 {pct(pr0)} → {pct(pr2)}，token +"
         f"{100 * ((c['C2']['tokens']['mean'] or 0) - (c['C0']['tokens']['mean'] or 0)) / max(1, c['C0']['tokens']['mean'] or 1):.0f}%。"
-        f"唯一确定的收益是指标之外的：C2 三次重复都写出了能揭出 <code>printAllRoomsInfo</code> 排序偏差的断言，"
+        f"唯一确定的正收益落在指标之外：C2 三次重复都写出了能揭出 <code>printAllRoomsInfo</code> 排序偏差的断言，"
         f"而 C0/C1 六次一次也没有。因此对这类小规模、规则密集的代码，"
         f"<b>规格的价值是「测对」而不是「测多」</b>，而现行的五个常用指标里没有一个能正向表达这件事。"
     )

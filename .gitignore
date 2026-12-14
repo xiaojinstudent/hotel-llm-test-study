@@ -20,3 +20,4 @@ key.txt
 # 如需只保留源码，取消下面两行注释
 # report/report.html
 # report/研究报告.pdf
+report/pv*.png
