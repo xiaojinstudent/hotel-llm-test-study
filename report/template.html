@@ -30,7 +30,6 @@
   ul { margin: .5mm 0 1.4mm 0; padding-left: 4.6mm; }
   li { margin-bottom: .6mm; }
   .kpi { font-variant-numeric: tabular-nums; }
-  .refs { font-size: 7.3pt; color: #5b6270; margin-top: 1.3mm; line-height: 1.36; }
 </style>
 </head>
 <body>
@@ -48,8 +47,8 @@
 </div>
 
 <p>LLM 生成单元测试的研究已从「能否编译」转向「测得好不好」，但工程上更实际的问题是：<b>把需求写进提示词值不值得？</b>
-已有工作指出，模型生成的测试偏重正常路径、断言偏弱，根源在于缺少可验证的行为规格，只能照着实现反推断言<sup>[1,2]</sup>；
-而覆盖率与缺陷检测能力之间只有中低相关<sup>[3]</sup>，因此「给规格→覆盖率上升」并不自动等于「测试更有用」。
+已有工作指出，模型生成的测试偏重正常路径、断言偏弱，根源在于缺少可验证的行为规格，只能照着实现反推断言；
+而覆盖率与缺陷检测能力之间只有中低相关，因此「给规格→覆盖率上升」并不自动等于「测试更有用」。
 本实验把这条链路拆成三个可测的环节：覆盖多少代码（指标 2）、能杀死多少变异（指标 3）、断言是否表达需求（由指标 4 的失败构成反推）。</p>
 
 <p>Hotel 适合做这个观察：只有 {{N_CLASSES}} 个类（含 <code>RoomState</code> 接口共 {{N_FILES}} 个源文件、{{LOC}} 行），却同时具备<b>状态机</b>（空闲/预订/入住，12 条状态×事件规则：5 条合法迁移 + 7 条非法操作）、
@@ -66,7 +65,7 @@
 <b>C0 无注释源码</b>——用脚本删除全部 <code>//</code> 与 <code>/* */</code>，只剩实现；<br>
 <b>C1 含 Javadoc</b>——原始源码，注释中写明各类的约定；<br>
 <b>C2 结构化规格</b>——源码 + 功能规格清单（全量 {{FP_TOTAL}} 条，每次仅给出被测类对应的 2~12 条）+ 状态机规则（12 条状态×事件：5 合法 + 7 非法）+ 测试隔离规则</td></tr>
-<tr><td class="l"><b>因变量</b></td><td class="l">指标 1 功能覆盖率（{{FP_TOTAL}} 条功能点的代表性代码行是否被执行）、指标 2 行/分支覆盖率、
+<tr><td class="l"><b>因变量</b></td><td class="l">指标 1 功能覆盖率（{{FP_TOTAL}} 条功能点由 LLM 从文档注释提取、人工核查，按代表性代码行是否被执行判定）、指标 2 行/分支覆盖率、
 指标 3 变异得分、指标 4 编译通过率与用例全通过率、指标 5 token（输入/输出分记）</td></tr>
 <tr><td class="l"><b>控制变量</b></td><td class="l">模型 <code>{{MODEL}}</code>（API 返回的实际模型名）、温度 {{TEMP}}、top_p 1.0、max_tokens {{MAXTOK}}；
 system prompt 主体三段（输出格式/断言要求/覆盖要求）逐字相同，仅末尾「输入范围」附加说明不同；被测源码 commit 冻结；
@@ -114,8 +113,6 @@ system prompt 主体三段（输出格式/断言要求/覆盖要求）逐字相�
 原始数据 <code>results.csv</code>、汇总 <code>analyze.py</code>、失败归因 <code>triage.py</code>。
 构建与测量：Maven {{MVN}} + JDK {{JDK}} + JaCoCo {{JACOCO}} + PIT {{PIT}}；模型 <code>{{MODEL}}</code>，调用日期 {{DATE}}。
 </div>
-
-<div class="refs"><b>参考文献</b>　[1] Schäfer, M., Nadi, S., Eghbali, A., &amp; Tip, F. An Empirical Evaluation of Using Large Language Models for Automated Unit Test Generation. IEEE TSE, 2024.　[2] Dakhel, A. M., Nikanjam, A., Majdinasab, V., Khomh, F., &amp; Desmarais, M. C. Effective Test Generation Using Pre-trained Large Language Models and Mutation Testing. Information and Software Technology, 2024.　[3] Inozemtseva, L., &amp; Holmes, R. Coverage Is Not Strongly Correlated with Test Suite Effectiveness. ICSE, 2014.</div>
 
 </div>
 </body>
