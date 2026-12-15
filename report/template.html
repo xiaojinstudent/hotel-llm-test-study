@@ -69,7 +69,7 @@
 <tr><td class="l"><b>因变量</b></td><td class="l">指标 1 功能覆盖率（{{FP_TOTAL}} 条功能点的代表性代码行是否被执行）、指标 2 行/分支覆盖率、
 指标 3 变异得分、指标 4 编译通过率与用例全通过率、指标 5 token（输入/输出分记）</td></tr>
 <tr><td class="l"><b>控制变量</b></td><td class="l">模型 <code>{{MODEL}}</code>（API 返回的实际模型名）、温度 {{TEMP}}、top_p 1.0、max_tokens {{MAXTOK}}；
-system prompt 主体四段（输出格式/断言要求/覆盖要求）逐字相同，仅「输入范围」段落不同；被测源码 commit 冻结；
+system prompt 主体三段（输出格式/断言要求/覆盖要求）逐字相同，仅末尾「输入范围」附加说明不同；被测源码 commit 冻结；
 测试类命名、包路径、PIT 与 JaCoCo 参数全部固定</td></tr>
 <tr><td class="l"><b>重复与规模</b></td><td class="l">{{N_CLASSES}} 个类 × 3 条件 × {{REPEATS}} 次重复 = <b>{{N_RUNS}}</b> 次独立生成，每次均单独编译、执行并测变异；
 基线为 C0</td></tr>
@@ -89,7 +89,7 @@ system prompt 主体四段（输出格式/断言要求/覆盖要求）逐字相�
 <div class="cap">表 1　指标汇总（均值，每条件 21 次；行/功能/变异仅计有效运行，C1 n=20；分支 4 类 n=12；括号为有效测量数）</div>
 
 <img class="fig" src="fig1_metrics.svg" alt="指标对比">
-<div class="cap">图 1　三个条件在指标 1/2/3 上的表现（均值 ± 标准差）</div>
+<div class="cap">图 1　三个条件在指标 1/2/3 上的表现（柱高为均值，误差线上端为 +1 标准差）</div>
 
 <div class="page2">
 
@@ -115,7 +115,7 @@ system prompt 主体四段（输出格式/断言要求/覆盖要求）逐字相�
 构建与测量：Maven {{MVN}} + JDK {{JDK}} + JaCoCo {{JACOCO}} + PIT {{PIT}}；模型 <code>{{MODEL}}</code>，调用日期 {{DATE}}。
 </div>
 
-<div class="refs"><b>参考文献</b>　[1] Chen, Y., et al. An Empirical Evaluation of Using Large Language Models for Automated Unit Test Generation. IEEE TSE, 2024.　[2] Dakhel, A. M., et al. TestPilot: Evaluating the Efficacy of LLM-based Test Generation. ICSE, 2024.　[3] Inozemtseva, L., &amp; Holmes, R. Coverage Is Not Strongly Correlated with Test Suite Effectiveness. ICSE, 2014.</div>
+<div class="refs"><b>参考文献</b>　[1] Schäfer, M., Nadi, S., Eghbali, A., &amp; Tip, F. An Empirical Evaluation of Using Large Language Models for Automated Unit Test Generation. IEEE TSE, 2024.　[2] Dakhel, A. M., Nikanjam, A., Majdinasab, V., Khomh, F., &amp; Desmarais, M. C. Effective Test Generation Using Pre-trained Large Language Models and Mutation Testing. Information and Software Technology, 2024.　[3] Inozemtseva, L., &amp; Holmes, R. Coverage Is Not Strongly Correlated with Test Suite Effectiveness. ICSE, 2014.</div>
 
 </div>
 </body>

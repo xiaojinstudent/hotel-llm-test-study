@@ -14,6 +14,7 @@ import argparse
 import csv
 import json
 import math
+import os
 import re
 import statistics
 import subprocess
@@ -264,7 +265,7 @@ def build_html():
         f"规格供给在常用指标上<b>没有正收益，部分指标为负</b>：功能覆盖率（池化）三个条件分别为 "
         f"{pct(extra['pooled']['C0']['fp'])} / {pct(extra['pooled']['C1']['fp'])} / {pct(extra['pooled']['C2']['fp'])}，"
         f"行覆盖率 {pct(ln0)} / {pct(ln1)} / {pct(ln2)}——指标 1 与指标 2 基本无法区分三组；"
-        f"变异得分（每类均值）{pct(mu0)} → {pct(mu1)} → {pct(mu2)}（加权 "
+        f"变异得分（有效运行均值）{pct(mu0)} → {pct(mu1)} → {pct(mu2)}（加权 "
         f"{pct(extra['pooled']['C0']['mut'])} / {pct(extra['pooled']['C1']['mut'])} / {pct(extra['pooled']['C2']['mut'])}）呈反向；"
         f"用例全通过率 {pct(pr0)} → {pct(pr2)}，token +"
         f"{100 * ((c['C2']['tokens']['mean'] or 0) - (c['C0']['tokens']['mean'] or 0)) / max(1, c['C0']['tokens']['mean'] or 1):.0f}%。"
@@ -344,14 +345,21 @@ def to_pdf(html_path):
     if not exe.exists():
         sys.exit("没有找到 Chrome/Edge，无法打印 PDF")
     pdf = REP / "研究报告.pdf"
+    tmp = REP / "_report_tmp.pdf"
+    if tmp.exists():
+        tmp.unlink()
     cmd = [str(exe), "--headless=new", "--disable-gpu", "--no-sandbox",
            f"--user-data-dir={REP / '.chrome-tmp'}", "--no-pdf-header-footer",
            "--run-all-compositor-stages-before-draw", "--virtual-time-budget=4000",
-           f"--print-to-pdf={pdf}", html_path.resolve().as_uri()]
+           f"--print-to-pdf={tmp}", html_path.resolve().as_uri()]
     p = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
-    if not pdf.exists():
+    if not tmp.exists() or tmp.stat().st_size == 0:
         print(p.stdout[-2000:], p.stderr[-2000:])
         sys.exit("PDF 生成失败")
+    try:
+        os.replace(tmp, pdf)
+    except PermissionError:
+        sys.exit(f"PDF 被其他程序占用（如预览面板），请关闭后重试；新文件已保留在 {tmp}")
     print(f"已生成 {pdf}（{pdf.stat().st_size // 1024} KB）")
     return pdf
 

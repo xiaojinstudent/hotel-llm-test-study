@@ -69,7 +69,7 @@
 <tr><td class="l"><b>因变量</b></td><td class="l">指标 1 功能覆盖率（40 条功能点的代表性代码行是否被执行）、指标 2 行/分支覆盖率、
 指标 3 变异得分、指标 4 编译通过率与用例全通过率、指标 5 token（输入/输出分记）</td></tr>
 <tr><td class="l"><b>控制变量</b></td><td class="l">模型 <code>deepseek-flash</code>（API 返回的实际模型名）、温度 0.0、top_p 1.0、max_tokens 8192；
-system prompt 主体四段（输出格式/断言要求/覆盖要求）逐字相同，仅「输入范围」段落不同；被测源码 commit 冻结；
+system prompt 主体三段（输出格式/断言要求/覆盖要求）逐字相同，仅末尾「输入范围」附加说明不同；被测源码 commit 冻结；
 测试类命名、包路径、PIT 与 JaCoCo 参数全部固定</td></tr>
 <tr><td class="l"><b>重复与规模</b></td><td class="l">7 个类 × 3 条件 × 3 次重复 = <b>63</b> 次独立生成，每次均单独编译、执行并测变异；
 基线为 C0</td></tr>
@@ -91,7 +91,7 @@ system prompt 主体四段（输出格式/断言要求/覆盖要求）逐字相�
 <div class="cap">表 1　指标汇总（均值，每条件 21 次；行/功能/变异仅计有效运行，C1 n=20；分支 4 类 n=12；括号为有效测量数）</div>
 
 <img class="fig" src="fig1_metrics.svg" alt="指标对比">
-<div class="cap">图 1　三个条件在指标 1/2/3 上的表现（均值 ± 标准差）</div>
+<div class="cap">图 1　三个条件在指标 1/2/3 上的表现（柱高为均值，误差线上端为 +1 标准差）</div>
 
 <div class="page2">
 
@@ -107,7 +107,7 @@ system prompt 主体四段（输出格式/断言要求/覆盖要求）逐字相�
 
 <h2><span class="n">5</span>结论、局限与可复现信息</h2>
 
-<p><b>回答 RQ。</b>规格供给在常用指标上<b>没有正收益，部分指标为负</b>：功能覆盖率（池化）三个条件分别为 100.0% / 100.0% / 100.0%，行覆盖率 96.3% / 96.1% / 96.3%——指标 1 与指标 2 基本无法区分三组；变异得分（每类均值）92.3% → 88.7% → 90.8%（加权 78.5% / 74.0% / 75.8%）呈反向；用例全通过率 85.7% → 71.4%，token +47%。唯一确定的正收益落在指标之外：C2 三次重复都写出了能揭出 <code>printAllRoomsInfo</code> 排序偏差的断言，而 C0/C1 六次一次也没有。因此对这类小规模、规则密集的代码，<b>规格的价值是「测对」而不是「测多」</b>，而现行的五个常用指标里没有一个能正向表达这件事。</p>
+<p><b>回答 RQ。</b>规格供给在常用指标上<b>没有正收益，部分指标为负</b>：功能覆盖率（池化）三个条件分别为 100.0% / 100.0% / 100.0%，行覆盖率 96.3% / 96.1% / 96.3%——指标 1 与指标 2 基本无法区分三组；变异得分（有效运行均值）92.3% → 88.7% → 90.8%（加权 78.5% / 74.0% / 75.8%）呈反向；用例全通过率 85.7% → 71.4%，token +47%。唯一确定的正收益落在指标之外：C2 三次重复都写出了能揭出 <code>printAllRoomsInfo</code> 排序偏差的断言，而 C0/C1 六次一次也没有。因此对这类小规模、规则密集的代码，<b>规格的价值是「测对」而不是「测多」</b>，而现行的五个常用指标里没有一个能正向表达这件事。</p>
 
 <p><b>LLM 的能力边界。</b>模型在三种条件下都能稳定产出可编译的 JUnit 5 测试（编译通过率 95%~100%；唯一的 1 次编译失败是 C1/BookedState 漏写 <code>import RoomState</code> 导致「找不到符号」，原因已存档），语法与 API 已完全不是瓶颈；它能读懂实现并覆盖到 96.3% 的行，说明「照着代码写测试」这件事已接近做完。它的短板在<b>组合</b>：同时给出状态迁移表与隔离规则后，仍有 3 条失败源于对同一房间重复 <code>checkIn</code>、忘了状态已经改变；也有 3 条违反了明写在规格里的房间号「含 00 非法」规则。另一个可见边界是<b>规格的利用率</b>：C1 的注释里写着排序规则，模型却没有据此写出断言，直到 C2 把规则逐条列成清单才照做——信息在不在文本里，和模型会不会用它，是两回事。</p>
 
@@ -123,7 +123,7 @@ system prompt 主体四段（输出格式/断言要求/覆盖要求）逐字相�
 构建与测量：Maven 3.9.16 + JDK 17（release 目标） + JaCoCo 0.8.15 + PIT 1.17.2；模型 <code>deepseek-flash</code>，调用日期 2026-12-14。
 </div>
 
-<div class="refs"><b>参考文献</b>　[1] Chen, Y., et al. An Empirical Evaluation of Using Large Language Models for Automated Unit Test Generation. IEEE TSE, 2024.　[2] Dakhel, A. M., et al. TestPilot: Evaluating the Efficacy of LLM-based Test Generation. ICSE, 2024.　[3] Inozemtseva, L., &amp; Holmes, R. Coverage Is Not Strongly Correlated with Test Suite Effectiveness. ICSE, 2014.</div>
+<div class="refs"><b>参考文献</b>　[1] Schäfer, M., Nadi, S., Eghbali, A., &amp; Tip, F. An Empirical Evaluation of Using Large Language Models for Automated Unit Test Generation. IEEE TSE, 2024.　[2] Dakhel, A. M., Nikanjam, A., Majdinasab, V., Khomh, F., &amp; Desmarais, M. C. Effective Test Generation Using Pre-trained Large Language Models and Mutation Testing. Information and Software Technology, 2024.　[3] Inozemtseva, L., &amp; Holmes, R. Coverage Is Not Strongly Correlated with Test Suite Effectiveness. ICSE, 2014.</div>
 
 </div>
 </body>

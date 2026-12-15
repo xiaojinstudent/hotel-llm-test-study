@@ -3,7 +3,7 @@
 """
 把 experiment/results/results.csv 汇总成：
   report/summary.json      各条件的指标均值/中位数/标准差、配对检验、逐类对比
-  report/fig1_metrics.svg  指标 1/2/3 的分组柱状图（均值 ± 标准差）
+  report/fig1_metrics.svg  指标 1/2/3 的分组柱状图（柱高为均值，误差线上端为 +1 标准差）
   report/fig2_scatter.svg  行覆盖率 vs 变异得分散点图
   report/fig3_cost.svg     每条件的 token 成本与"每提升 1pt 变异得分"的成本
   report/tables.md         可直接粘进报告的表格
@@ -135,18 +135,17 @@ def svg_header(w, h):
             f'font-family="-apple-system,Segoe UI,Noto Sans CJK SC,sans-serif">')
 
 
-def grouped_bars(series, title, ymax=100, ylab="%"):
+def grouped_bars(series, ymax=125):
     """series: [(label, [(cond, mean, sd), ...]), ...]"""
     W, H = 520, 148
-    left, right, top, bottom = 44, 12, 26, 36
+    left, right, top, bottom = 44, 12, 22, 36
     pw, ph = W - left - right, H - top - bottom
     s = [svg_header(W, H)]
-    s.append(f'<text x="{left}" y="15" font-size="12" fill="{INK}" font-weight="600">{title}</text>')
-    # 纵轴留 12% 余量，避免 100% 柱子的误差棒被顶部裁掉
-    smax = ymax * 1.12
-    steps = 4
+    # 纵轴上限 125%，让均值 ± 标准差的误差线上端（最高约 110%）落在坐标范围内并有刻度对应
+    smax = ymax
+    steps = 5
     for i in range(steps + 1):
-        v = ymax * i / steps
+        v = smax * i / steps
         y = top + ph - ph * v / smax
         s.append(f'<line x1="{left}" y1="{y:.1f}" x2="{W-right}" y2="{y:.1f}" stroke="{GRID}" stroke-width="1"/>')
         s.append(f'<text x="{left-6}" y="{y+3.5:.1f}" font-size="9" fill="{MUTED}" text-anchor="end">{v:.0f}</text>')
@@ -167,11 +166,12 @@ def grouped_bars(series, title, ymax=100, ylab="%"):
             s.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{bw}" height="{h:.1f}" fill="{COLOR[cond]}" rx="1.5"/>')
             if sd:
                 shy = ph * sd / smax
-                s.append(f'<line x1="{x+bw/2:.1f}" y1="{y-shy:.1f}" x2="{x+bw/2:.1f}" y2="{y+shy:.1f}" '
+                # 单侧误差线：只画柱顶以上半段，竖线不进入柱内，避免压住柱内数值
+                s.append(f'<line x1="{x+bw/2:.1f}" y1="{y:.1f}" x2="{x+bw/2:.1f}" y2="{y-shy:.1f}" '
                          f'stroke="{INK}" stroke-width="1"/>')
                 s.append(f'<line x1="{x+bw/2-3:.1f}" y1="{y-shy:.1f}" x2="{x+bw/2+3:.1f}" y2="{y-shy:.1f}" stroke="{INK}" stroke-width="1"/>')
-                s.append(f'<line x1="{x+bw/2-3:.1f}" y1="{y+shy:.1f}" x2="{x+bw/2+3:.1f}" y2="{y+shy:.1f}" stroke="{INK}" stroke-width="1"/>')
-            s.append(f'<text x="{x+bw/2:.1f}" y="{y-4:.1f}" font-size="8.5" fill="{INK}" text-anchor="middle">{mean:.0f}</text>')
+            # 数值放进柱内顶部，与误差线分离
+            s.append(f'<text x="{x+bw/2:.1f}" y="{y+11:.1f}" font-size="8.5" fill="#ffffff" font-weight="600" text-anchor="middle">{mean:.0f}</text>')
         s.append(f'<text x="{cx:.1f}" y="{top+ph+15:.1f}" font-size="10" fill="{INK}" text-anchor="middle">{glabel}</text>')
     # 图例
     lx = left
@@ -256,7 +256,7 @@ def main():
         ("指标1 功能覆盖率", [(k, c[k]["fp_cov"]["mean"], c[k]["fp_cov"]["sd"]) for k in CONDS]),
         ("指标2 行覆盖率", [(k, c[k]["line_cov"]["mean"], c[k]["line_cov"]["sd"]) for k in CONDS]),
         ("指标3 变异得分", [(k, c[k]["mutation"]["mean"], c[k]["mutation"]["sd"]) for k in CONDS]),
-    ], "三个条件在指标 1/2/3 上的表现（均值 ± 标准差）")
+    ])
     (OUT / "fig1_metrics.svg").write_text(fig1, encoding="utf-8")
 
     pts = [(fnum(r["line_cov_pct"]), fnum(r["mutation_score"]), r["condition"]) for r in rs]

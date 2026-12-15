@@ -26,3 +26,6 @@ key.txt
 report/pv*.png
 
 .gh_token
+
+# Office 打开文件产生的锁文件
+~$*
