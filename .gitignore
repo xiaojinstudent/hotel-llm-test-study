@@ -3,9 +3,12 @@ target/
 __pycache__/
 *.pyc
 
-# 大体积中间产物（可由 results.csv + 脚本重新生成）
-experiment/results/**/jacoco.xml
-experiment/results/**/mutations.xml
+# 运行期日志（历史日志里的功能覆盖率是重算前的旧口径，以 results.csv 为准）
+experiment/results/full_run.log
+
+# 本地运行残留：Maven 跑完测试会把最后一个生成类留在 src/test 下
+src/test/java/net/mooctest/generated/
+
 report/.chrome-tmp/
 report/preview.png
 report/page*.png

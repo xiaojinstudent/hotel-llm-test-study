@@ -15,6 +15,7 @@ import csv
 import json
 import math
 import re
+import statistics
 import subprocess
 import sys
 from datetime import date
@@ -141,13 +142,14 @@ def analysis_html(agg, ts, extra):
     )
 
     p2 = (
-        f"<b>变异得分没有站在规格一边，反而略降。</b>按每类等权平均为 "
-        f"{pct(mu0)} / {pct(mu1)} / {pct(mu2)}；按 mutant 总数加权为 "
+        f"<b>变异得分没有站在规格一边，反而略降。</b>按有效运行平均为 "
+        f"{pct(mu0)} / {pct(mu1)} / {pct(mu2)}（有效测量 C0 21、C1 20、C2 21 次）；按 mutant 总数加权为 "
         f"{pct(pool['C0']['mut'])} / {pct(pool['C1']['mut'])} / {pct(pool['C2']['mut'])}。"
-        f"只有 3 个类还留有存活 mutant，逐类看 C0 在这 3 个类上都不低于其它条件"
+        f"只有 4 个类还留有存活 mutant，逐类看 C0 在这 4 个类上都不低于其它条件"
         f"（Hotel {per['C0']['Hotel']} vs {per['C1']['Hotel']}/{per['C2']['Hotel']}，"
         f"Room {per['C0']['Room']} vs {per['C1']['Room']}/{per['C2']['Room']}，"
-        f"Manager {per['C0']['Manager']} vs {per['C1']['Manager']}/{per['C2']['Manager']}）。"
+        f"Manager {per['C0']['Manager']} vs {per['C1']['Manager']}/{per['C2']['Manager']}，"
+        f"BookedState {per['C0']['BookedState']} vs {per['C1']['BookedState']}/{per['C2']['BookedState']}）。"
         f"原因有两层：变异得分奖励「对实现细节敏感」的断言，照着实现写的测试天然贴合；"
         f"而按规格写的断言一旦与实现不符就成了红用例，被剔除出变异测量（见下一段的归因）。"
         f"因此指标 3 在这类代码上不是「质量」的代理，而是「与实现贴合度」的代理。"
@@ -156,8 +158,9 @@ def analysis_html(agg, ts, extra):
     p3 = (
         f"<b>通过率下降 14 个百分点，其中只有 20% 是信号。</b>用例全通过率 "
         f"{pct(pr0)} / {pct(pr1)} / {pct(pr2)}，三个条件合计有 {red_tot} 次运行的套件出现失败、"
-        f"共 {bad_tot} 条失败方法（C0 {ts['red'].get('C0')}/{ts['bad'].get('C0')}、"
-        f"C1 {ts['red'].get('C1')}/{ts['bad'].get('C1')}、C2 {red2}/{bad2}）。"
+        f"共 {bad_tot} 条失败方法（C0 {ts['bad'].get('C0')}、"
+        f"C1 {ts['bad'].get('C1')}、C2 {bad2}）；另有 1 次编译失败"
+        f"（C1/rep1/BookedState 漏写 <code>import RoomState</code>），不计入失败方法。"
         f"逐条取证（<code>report/triage.md</code>）后只有 <b>3 条</b>属于真阳性，且都出自 C2："
         f"三次重复都断言 <code>printAllRoomsInfo</code> 应按「空闲→预定→入住」输出，"
         f"而 <code>getValue</code> 取 Free=3、CheckIn=2、Booked=1，实际排成「空闲→入住→预定」。"
@@ -207,20 +210,21 @@ def build_html():
         n_per = max((sum(1 for r in rows if r["condition"] == k) for k in CONDS), default=0)
         for k in CONDS:
             sub = [r for r in rows if r["condition"] == k]
-            fpc = sum(float(r["fp_covered"] or 0) for r in sub)
-            fpt = sum(float(r["fp_total"] or 0) for r in sub)
-            kil = sum(float(r["killed"] or 0) for r in sub)
+            ok = [r for r in sub if str(r.get("compile_ok")) == "1"]
+            fpc = sum(float(r["fp_covered"] or 0) for r in ok)
+            fpt = sum(float(r["fp_total"] or 0) for r in ok)
+            kil = sum(float(r["killed"] or 0) for r in sub if r.get("mutation_score"))
             den = sum(float(r["killed"] or 0) + float(r["survived"] or 0) + float(r["no_coverage"] or 0)
-                      for r in sub)
+                      for r in sub if r.get("mutation_score"))
             pooled[k]["fp"] = 100 * fpc / fpt if fpt else None
             pooled[k]["mut"] = 100 * kil / den if den else None
             tok_in[k] = sum(float(r["tokens_in"] or 0) for r in sub) / max(1, len(sub))
             tok_out[k] = sum(float(r["tokens_out"] or 0) for r in sub) / max(1, len(sub))
-            # 逐类变异得分（中位数）
+            # 逐类变异得分（跨重复取均值；3 次重复下均值能反映 60/100 这样的波动）
             for cls in {r["target"] for r in sub}:
-                vals = sorted(float(r["mutation_score"]) for r in sub
-                              if r["target"] == cls and r["mutation_score"])
-                per_class_mut[k][cls] = f"{vals[len(vals) // 2]:.0f}" if vals else "—"
+                vals = [float(r["mutation_score"]) for r in sub
+                        if r["target"] == cls and r.get("mutation_score")]
+                per_class_mut[k][cls] = f"{statistics.mean(vals):.1f}" if vals else "—"
 
     extra = {"r": pearson(xs, ys) or 0.0, "n_per": n_per or 1, "loc": 0,
              "pooled": pooled, "tok_in0": tok_in["C0"], "tok_in2": tok_in["C2"],
@@ -230,9 +234,11 @@ def build_html():
     c = summary["conditions"]
     classes = sorted(set(summary.get("classes", [])))
     n_classes = len(classes) or 7
-    loc = sum(len((ROOT / f"src/main/java/net/mooctest/{k}.java").read_text(encoding="utf-8").splitlines())
-              for k in classes) if classes else 0
+    # 源码规模按实际源文件统计（7 个类 + RoomState 接口，共 8 个文件）
+    src_files = sorted((ROOT / "src/main/java/net/mooctest").glob("*.java"))
+    loc = sum(len(p.read_text(encoding="utf-8").splitlines()) for p in src_files) if src_files else 0
     extra["loc"] = loc or "—"
+    extra["n_files"] = len(src_files) or "—"
 
     ts = triage_stats()
     fp_total = 0
@@ -268,7 +274,7 @@ def build_html():
     )
     boundary = (
         f"模型在三种条件下都能稳定产出可编译的 JUnit 5 测试（编译通过率 {compile_range}；"
-        f"唯一的 1 次失败是 C1/BookedState 漏写 <code>import RoomState</code> 导致「找不到符号」，原因已存档），"
+        f"唯一的 1 次编译失败是 C1/BookedState 漏写 <code>import RoomState</code> 导致「找不到符号」，原因已存档），"
         f"语法与 API 已完全不是瓶颈；它能读懂实现并覆盖到 {pct(ln0)} 的行，说明「照着代码写测试」这件事已接近做完。"
         f"它的短板在<b>组合</b>：同时给出状态迁移表与隔离规则后，仍有 3 条失败源于对同一房间重复 <code>checkIn</code>、"
         f"忘了状态已经改变；也有 3 条违反了明写在规格里的房间号「含 00 非法」规则。"
@@ -277,14 +283,18 @@ def build_html():
     )
     limits = "".join(
         f"<li>{x}</li>" for x in [
-            f"<b>天花板效应</b>：{n_classes} 个类、约 {loc} 行、{fp_total} 个功能点，覆盖率与变异得分已接近上限，"
-            f"条件间差异被压缩，结论不能外推到大型项目；",
+            f"<b>天花板效应</b>：{n_classes} 个类（含 <code>RoomState</code> 接口共 {extra['n_files']} 个源文件、{loc} 行）、"
+            f"{fp_total} 个功能点，覆盖率与变异得分已接近上限，条件间差异被压缩，结论不能外推到大型项目；",
             f"单一模型与单一快照（<code>{model}</code>）、单一提示词骨架，换模型或换措辞结论可能移动；",
-            "C2 同时改变「规格清单」与「状态迁移 + 隔离规则」两个因素，也无法与「提示词更长」本身分离；",
+            "C2 同时改变「规格清单」与「状态机规则 + 隔离规则」两个因素，也无法与「提示词更长」本身分离；",
             "红套件按通过子集测变异，会剔除掉那些「按规格写但因实现偏差而失败」的强断言，"
             "故 C2 的变异得分是<b>保守下界</b>，其真实水平可能不低于 C0；",
             f"功能覆盖率以代码行为代理（执行 ≠ 验证），{fp_total} 个功能点中每类仅 2~12 条，池化结果受大类主导；",
-            f"每条件每类重复 {cfg.get('repeats', 3)} 次，变异得分的类间差异（p = 0.25）未达显著。",
+            "「唯一被检出的偏差是排序」含人工筛选与清单选择效应：<code>addRoom</code> 注释的 4 人上限与随包 "
+            "<code>HotelTest</code> 冲突（测试以 <code>addRoom(ADVANCED,122,7)</code> 断言成功），属过时注释而非实现缺陷；"
+            "C2 清单也未纳入容量规则与 <code>removeRoomFromList</code> 的「非空闲抛异常」约定；",
+            f"每条件每类重复 {cfg.get('repeats', 3)} 次；逐类配对符号检验 C0 vs C2（3 个有差异类，3:0，n=3）"
+            f"p = 0.25，即便方向一致也未达显著。",
         ]
     )
     subtitle = (f"软件测试与分析 · 实验一 Research Hackathon　|　{cfg.get('group', '第 __ 组')}　|　"
@@ -299,6 +309,7 @@ def build_html():
         "{{LIMITS}}": limits,
         "{{FP_TOTAL}}": str(fp_total or "—"),
         "{{N_CLASSES}}": str(n_classes),
+        "{{N_FILES}}": str(extra.get("n_files", "—")),
         "{{LOC}}": str(loc or "—"),
         "{{MODEL}}": model,
         "{{TEMP}}": str(cfg.get("provider", {}).get("temperature", "—")),

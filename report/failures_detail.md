@@ -2,6 +2,9 @@
 
 每条包含：条件/重复/被测类、失败方法、断言消息、方法源码。用于人工判定失败性质。
 
+**归因结论（与 `report/triage.md` 一致）**：共 15 条失败方法，其中真阳性 3 条，均为 C2 三次 Hotel 生成对
+`printAllRoomsInfo` 排序的断言（下方第 8、10、14 条）；其余 12 条为模型自身错误（C0 3、C1 3、C2 6）。
+
 ## 1. C0 / rep1 / Hotel :: `testQueryRoomNotExistThrows`
 
 - 断言消息：`org.opentest4j.AssertionFailedError: expected: <true> but was: <false>`

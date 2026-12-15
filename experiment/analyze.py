@@ -14,6 +14,7 @@
 import csv
 import json
 import math
+import statistics
 from collections import defaultdict
 from pathlib import Path
 
@@ -53,7 +54,9 @@ def stats(vals):
     n = len(vals)
     mean = sum(vals) / n
     sd = math.sqrt(sum((v - mean) ** 2 for v in vals) / (n - 1)) if n > 1 else 0.0
-    return {"n": n, "mean": round(mean, 1), "median": round(sorted(vals)[n // 2], 1), "sd": round(sd, 1)}
+    # 必须用 statistics.median：偶数个值时上中位会把 [60, 100] 算成 100，掩盖低分
+    return {"n": n, "mean": round(mean, 1), "median": round(float(statistics.median(vals)), 1),
+            "sd": round(sd, 1)}
 
 
 def sign_test(a, b):
@@ -97,7 +100,7 @@ def aggregate(rs):
             },
         }
 
-    # 逐类（跨重复取中位数）配对比较
+    # 逐类（跨重复取均值）配对比较。用均值而非中位数：3 次重复下中位数会丢掉变异幅度
     per_class = {}
     for c in CONDS:
         d = defaultdict(lambda: defaultdict(list))
@@ -105,10 +108,12 @@ def aggregate(rs):
             d[r["target"]]["fp"].append(fnum(r["fp_cov_pct"]))
             d[r["target"]]["line"].append(fnum(r["line_cov_pct"]))
             d[r["target"]]["mut"].append(fnum(r["mutation_score"]))
-        per_class[c] = {k: {m: (sorted([v for v in vs if v is not None])[len([v for v in vs if v is not None]) // 2]
-                               if any(v is not None for v in vs) else None)
-                            for m, vs in vv.items()}
-                        for k, vv in d.items()}
+        per_class[c] = {}
+        for k, vv in d.items():
+            per_class[c][k] = {}
+            for m, vs in vv.items():
+                ok = [v for v in vs if v is not None]
+                per_class[c][k][m] = round(sum(ok) / len(ok), 1) if ok else None
 
     tests = {}
     classes = sorted(set(r["target"] for r in rs))
@@ -280,7 +285,7 @@ def main():
         L.append(f"| {LABEL[k]} | {d['runs']} | {P(d['compile_rate'])} | {P(d['suite_pass_rate'])} | "
                  f"{P(d['fp_cov']['mean'])} | {P(d['line_cov']['mean'])} | {P(d['branch_cov']['mean'])} | "
                  f"{P(d['mutation']['mean'])} (n={d['mutation_n']}) | "
-                 f"{'—' if d['tokens']['mean'] is None else int(d['tokens']['mean'])} |")
+                 f"{'—' if d['tokens']['mean'] is None else str(round(d['tokens']['mean']))} |")
     L.append("")
     L.append("| 类 | C0 功能 | C1 功能 | C2 功能 | C0 变异 | C1 变异 | C2 变异 |")
     L.append("|---|---|---|---|---|---|---|")
@@ -293,9 +298,9 @@ def main():
             vals.append(agg["per_class"][cond].get(k, {}).get("fp"))
         for cond in CONDS:
             vals.append(agg["per_class"][cond].get(k, {}).get("mut"))
-        L.append("| " + k + " | " + " | ".join("—" if v is None else f"{v:.0f}" for v in vals) + " |")
+        L.append("| " + k + " | " + " | ".join("—" if v is None else f"{v:.1f}" for v in vals) + " |")
     L.append("")
-    L.append("配对符号检验（逐类中位数，n=7）：")
+    L.append("配对符号检验（逐类均值，n=7）：")
     for k, v in agg["sign_tests"].items():
         L.append(f"- {k}: 胜 {v['wins']} / 负 {v['losses']}, p={v['p']}")
     (OUT / "tables.md").write_text("\n".join(L), encoding="utf-8")

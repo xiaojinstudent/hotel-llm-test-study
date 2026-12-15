@@ -467,14 +467,17 @@ def one_run(cfg, cond, target, fps_by_class, rep, provider, dry_run=False):
     test_dir.mkdir(parents=True, exist_ok=True)
     # 关键：Maven 会编译该目录下所有 .java。若保留其他条件的测试文件，
     # 只要其中任一个编译不过，本次运行就会被连带判为编译失败，污染数据。
-    # 因此只保留当前这一个测试类；其余文件「移动」到本次产物目录留档，
-    # 不用删除——既避免误删，也让每次运行的输入可追溯（原件已存为 art/test.java）。
+    # 因此只保留当前这一个测试类；其余文件「移动」到 target/test-stash 留档，
+    # 不用删除——既避免误删，也不会把上一轮的测试混进本次产物目录。
+    stash = project / "target/test-stash"
+    stash.mkdir(parents=True, exist_ok=True)
     for old in test_dir.glob("*.java"):
         if old.name != f"{tcls}.java":
-            os.replace(old, art / old.name)
+            os.replace(old, stash / old.name)
     tpath = test_dir / f"{tcls}.java"
     tpath.write_text(code, encoding="utf-8")
     (art / "test.java").write_text(code, encoding="utf-8")
+    (art / f"{tcls}.java").write_text(code, encoding="utf-8")
 
     t = run_mvn_test(cfg, cond, target, project, tcls)
     (art / "mvn_test.log").write_text(t["log"], encoding="utf-8")
@@ -538,8 +541,10 @@ def one_run(cfg, cond, target, fps_by_class, rep, provider, dry_run=False):
         "suite_pass": t["suite_pass"],
         "green_tests": green_n, "dropped_tests": dropped,
         "line_cov_pct": jac["line_cov_pct"], "branch_cov_pct": jac["branch_cov_pct"],
-        "fp_covered": covered_n, "fp_total": len(fps),
-        "fp_cov_pct": round(100.0 * covered_n / len(fps), 1) if fps else None,
+        # 编译失败时没有 jacoco.xml，功能覆盖率与行覆盖率同样记空值，避免被当成 0% 计入均值
+        "fp_covered": covered_n if jac["covered"] is not None else None,
+        "fp_total": len(fps) if jac["covered"] is not None else None,
+        "fp_cov_pct": round(100.0 * covered_n / len(fps), 1) if (fps and jac["covered"] is not None) else None,
         "mutants": pit["mutants"], "killed": pit["killed"], "survived": pit["survived"],
         "no_coverage": pit["no_coverage"], "timed_out": pit["timed_out"],
         "mutation_score": pit["mutation_score"],

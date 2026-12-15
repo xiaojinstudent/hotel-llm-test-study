@@ -64,7 +64,7 @@ def tag_of(name, msg):
     if re.search(r"queryRoomNotExist|RoomNotExist", name, re.I) or re.search(r"Room not exist", blob, re.I):
         return "模型错误：臆测异常消息文本（实现为 'Room not exist: 999'，冒号后有空格）"
     if re.search(r"Expected java\.lang\.IllegalStateException to be thrown, but nothing was thrown", msg, re.I):
-        return "模型错误：误判状态迁移（checkOut 后已回到 Free，book 应成功）"
+        return "模型错误：误判状态迁移（checkOut 后已回 Free、book 后已到 Booked，均属合法迁移）"
     return "待人工判断"
 
 
