@@ -4,8 +4,8 @@
   "test_class_prefix": "Gen",
   "repeats": 3,
   "conditions": ["C0", "C1", "C2"],
-  "group": "第 __ 组",
-  "members": "成员：__",
+  "group": "第六组",
+  "members": "成员：靳蕙伊　杨若童　秦乔雨",
   "github_repo": "https://github.com/USER/REPO",
   "provider": {
     "type": "openai-compatible",
