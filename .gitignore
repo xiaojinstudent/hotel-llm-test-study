@@ -21,3 +21,5 @@ key.txt
 # report/report.html
 # report/研究报告.pdf
 report/pv*.png
+
+.gh_token
