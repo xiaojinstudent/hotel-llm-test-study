@@ -122,9 +122,12 @@ def analysis_html(agg, ts, extra):
     pr0, pr1, pr2 = (c[k]["suite_pass_rate"] for k in CONDS)
     tk0, tk2 = c["C0"]["tokens"]["mean"], c["C2"]["tokens"]["mean"]
     tk0i, tk2i = extra["tok_in0"], extra["tok_in2"]
+    tk0o, tk2o = extra["tok_out0"], extra["tok_out2"]
     pool = extra["pooled"]
     quote = ts.get("quote") or ""
     red2, bad2 = ts["red"].get("C2"), ts["bad"].get("C2")
+    red_tot = sum(v for v in ts["red"].values() if v)
+    bad_tot = sum(v for v in ts["bad"].values() if v)
     per = extra["per_class_mut"]
 
     p1 = (
@@ -152,14 +155,16 @@ def analysis_html(agg, ts, extra):
 
     p3 = (
         f"<b>通过率下降 14 个百分点，其中只有 20% 是信号。</b>用例全通过率 "
-        f"{pct(pr0)} / {pct(pr1)} / {pct(pr2)}，C2 有 {red2} 次运行的套件出现失败，共 {bad2} 条失败方法。"
-        f"逐条取证（<code>report/failures_detail.md</code>）后只有 <b>3 条</b>属于真阳性："
-        f"C2 三次重复都断言 <code>printAllRoomsInfo</code> 应按「空闲→预定→入住」输出，"
+        f"{pct(pr0)} / {pct(pr1)} / {pct(pr2)}，三个条件合计有 {red_tot} 次运行的套件出现失败、"
+        f"共 {bad_tot} 条失败方法（C0 {ts['red'].get('C0')}/{ts['bad'].get('C0')}、"
+        f"C1 {ts['red'].get('C1')}/{ts['bad'].get('C1')}、C2 {red2}/{bad2}）。"
+        f"逐条取证（<code>report/triage.md</code>）后只有 <b>3 条</b>属于真阳性，且都出自 C2："
+        f"三次重复都断言 <code>printAllRoomsInfo</code> 应按「空闲→预定→入住」输出，"
         f"而 <code>getValue</code> 取 Free=3、CheckIn=2、Booked=1，实际排成「空闲→入住→预定」。"
-        f"其余 12 条是模型自身的错误：同一房间重复调用 <code>checkIn</code> 而忘了状态已变为 CheckIn（3 条）、"
-        f"断言 <code>setRoomCode(500)</code> 合法而规格明确含「00」须抛异常（3 条）、"
-        f"臆测异常消息文本（3 条）、误判状态机的合法迁移（3 条）。"
-        f"也就是说，通过率下降里 80% 是噪声、20% 是信号——把通过率当成「越高越好」的质量指标，会同时犯两个方向的错。"
+        f"其余 12 条是模型自身的错误：断言 <code>setRoomCode(500)</code> 合法而规格明确含「00」须抛异常（3 条）、"
+        f"对同一房间重复 <code>checkIn</code> 而忘了状态已变（3 条）、"
+        f"臆测异常消息的格式与空格（3 条）、误判状态机的合法迁移（3 条）。"
+        f"也就是说，{bad_tot} 条失败里 80% 是噪声、20% 是信号——把通过率当成「越高越好」的质量指标，会同时犯两个方向的错。"
     )
 
     p4 = (
@@ -168,8 +173,10 @@ def analysis_html(agg, ts, extra):
         f"（C1 的注释里其实写了这条规则）；C2 三次都写了，并且三次都因此失败——"
         f"这就是唯一被检出的实现偏差。这类缺陷对「照着实现写断言」的测试是结构性不可见的："
         f"不是覆盖不到，而是根本不会去断言。代价是平均 token 从 {fmt(tk0, 0)} 升到 {fmt(tk2, 0)}"
-        f"（+{100 * ((tk2 or 0) - (tk0 or 0)) / max(1, tk0 or 1):.0f}%），增量几乎全在输入侧"
-        f"（{fmt(tk0i, 0)} → {fmt(tk2i, 0)}）。五个指标合起来给出的信号是「规格不划算」，"
+        f"（+{100 * ((tk2 or 0) - (tk0 or 0)) / max(1, tk0 or 1):.0f}%）：输入从 {fmt(tk0i, 0)} 升到 {fmt(tk2i, 0)}"
+        f"（{100 * ((tk2i or 0) - (tk0i or 0)) / max(1, tk0i or 1):.0f}%），输出也从 {fmt(tk0o, 0)} 升到 {fmt(tk2o, 0)}"
+        f"（{100 * ((tk2o or 0) - (tk0o or 0)) / max(1, tk0o or 1):.0f}%）——规格既拉长了提示词，也要求模型写出更多断言。"
+        f"五个指标合起来给出的信号是「规格不划算」，"
         f"但真实收益恰恰落在指标之外。"
     )
     return "\n\n".join(f"<p>{x}</p>" for x in (p1, p2, p3, p4))
@@ -186,6 +193,7 @@ def build_html():
     n_per = 0
     pooled = {k: {} for k in CONDS}
     tok_in = {k: 0.0 for k in CONDS}
+    tok_out = {k: 0.0 for k in CONDS}
     per_class_mut = {k: {} for k in CONDS}
     if rp.exists():
         rows = [r for r in csv.DictReader(open(rp, encoding="utf-8-sig"))
@@ -207,6 +215,7 @@ def build_html():
             pooled[k]["fp"] = 100 * fpc / fpt if fpt else None
             pooled[k]["mut"] = 100 * kil / den if den else None
             tok_in[k] = sum(float(r["tokens_in"] or 0) for r in sub) / max(1, len(sub))
+            tok_out[k] = sum(float(r["tokens_out"] or 0) for r in sub) / max(1, len(sub))
             # 逐类变异得分（中位数）
             for cls in {r["target"] for r in sub}:
                 vals = sorted(float(r["mutation_score"]) for r in sub
@@ -215,6 +224,7 @@ def build_html():
 
     extra = {"r": pearson(xs, ys) or 0.0, "n_per": n_per or 1, "loc": 0,
              "pooled": pooled, "tok_in0": tok_in["C0"], "tok_in2": tok_in["C2"],
+             "tok_out0": tok_out["C0"], "tok_out2": tok_out["C2"],
              "per_class_mut": per_class_mut}
 
     c = summary["conditions"]
@@ -257,7 +267,8 @@ def build_html():
         f"<b>规格的价值是「测对」而不是「测多」</b>，而现行的五个常用指标里没有一个能正向表达这件事。"
     )
     boundary = (
-        f"模型在三种条件下都能稳定产出可编译的 JUnit 5 测试（编译通过率 {compile_range}），"
+        f"模型在三种条件下都能稳定产出可编译的 JUnit 5 测试（编译通过率 {compile_range}；"
+        f"唯一的 1 次失败是 C1/BookedState 漏写 <code>import RoomState</code> 导致「找不到符号」，原因已存档），"
         f"语法与 API 已完全不是瓶颈；它能读懂实现并覆盖到 {pct(ln0)} 的行，说明「照着代码写测试」这件事已接近做完。"
         f"它的短板在<b>组合</b>：同时给出状态迁移表与隔离规则后，仍有 3 条失败源于对同一房间重复 <code>checkIn</code>、"
         f"忘了状态已经改变；也有 3 条违反了明写在规格里的房间号「含 00 非法」规则。"
@@ -299,7 +310,7 @@ def build_html():
         "{{PIT}}": pom_version("pitest.version"),
         "{{MVN}}": "3.9.16",
         "{{JDK}}": "17（release 目标）",
-        "{{DATE}}": str(date.today()),
+        "{{DATE}}": cfg.get("run_date", str(date.today())),
         "{{GH_REPO}}": cfg.get("github_repo", "https://github.com/USER/REPO"),
         "{{COMPILE_RANGE}}": compile_range,
     }

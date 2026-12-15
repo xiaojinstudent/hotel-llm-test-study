@@ -50,7 +50,7 @@
 | 条件 | 编译通过率 | 用例全通过率 | 功能覆盖率 | 行覆盖率 | 分支覆盖率 | 变异得分（每类均值） | 平均 token |
 |---|---|---|---|---|---|---|---|
 | C0 无注释源码 | 100.0% | 85.7% | 100.0% | 96.3% | 98.0% | 92.3% | 4573 |
-| C1 含 Javadoc | 95.2% | 85.7% | 95.2% | 96.1% | 98.0% | 88.7% | 5082 |
+| C1 含 Javadoc | 95.2% | 85.7% | 95.2% | 96.1% | 98.0% | 88.7% | 5083 |
 | C2 +结构化规格 | 100.0% | 71.4% | 100.0% | 96.3% | 99.0% | 90.8% | 6704 |
 
 按 mutant 总数加权后变异得分为 78.5% / 74.0% / 75.8%；在仍有存活 mutant 的 3 个类上（Hotel/Room/Manager），
@@ -58,12 +58,19 @@ C0 均不低于其它条件。
 
 **失败归因（15 条失败方法，逐条取证见 `report/failures_detail.md`）**
 
-- 真阳性 3 条：C2 三次都断言 `printAllRoomsInfo` 应按「空闲→预定→入住」输出，而 `getValue` 取
-  `Free=3 / CheckIn=2 / Booked=1`，实际排成「空闲→入住→预定」——注释与实现确实不一致。
-- 模型自身错误 12 条：重复 `checkIn` 忘了状态已变为 CheckIn（3）、断言 `setRoomCode(500)` 合法而规格写明含「00」须抛异常（3）、
-  臆测异常消息文本（3）、误判状态机合法迁移（3）。
+三个条件合计 11 次红套件（C0 3 / C1 2 / C2 6）、15 条失败方法，逐条取自 `report/triage.md`：
 
-也就是说：**通过率下降里 80% 是噪声、20% 是信号**，把通过率当质量指标会同时犯两个方向的错。
+- 真阳性 3 条（均在 C2）：三次重复都断言 `printAllRoomsInfo` 应按「空闲→预定→入住」输出，而 `getValue` 取
+  `Free=3 / CheckIn=2 / Booked=1`，实际排成「空闲→入住→预定」——注释与实现确实不一致。
+- 模型自身错误 12 条：
+  - C0 3 条：臆测异常消息格式（断言 `"Room not exist:999"`，实现实际输出 `"Room not exist: 999"`，冒号后有空格）；
+  - C1 3 条：误判状态迁移（`checkOut` 后房间已回到 Free，`book()` 应成功，却断言抛 `IllegalStateException`）；
+  - C2 6 条：对已 CheckIn 的房间重复 `checkIn`（3）、断言 `setRoomCode(500)` 合法而规格写明含「00」须抛异常（3）。
+
+也就是说：**15 条失败里 80% 是噪声、20% 是信号**，把通过率当质量指标会同时犯两个方向的错。
+
+另有 1 次编译失败（C1 / rep1 / BookedState）：测试代码使用了 `RoomState` 却漏写 `import net.mooctest.RoomState`，
+javac 报「找不到符号」，原日志存于 `experiment/results/C1/rep1/BookedState/mvn_test.log`。
 
 ## 为什么选 Hotel
 
@@ -89,7 +96,7 @@ hotel-llm-test-study/
 │   ├── data/functional_points.csv    # 40 个功能点，含证据代码行
 │   ├── run.py                       # 调 API → 写测试 → 编译执行 → JaCoCo → PIT → CSV
 │   ├── analyze.py                   # 汇总统计 + 出 SVG 图 + 配对符号检验
-│   ├── triage.py                    # 失败方法按已知缺陷打标签
+│   ├── triage.py                    # 失败方法归因（真阳性 / 模型错误）
 │   ├── inspect_failures.py          # 导出门失败方法的源码与断言消息（人工归因用）
 │   ├── recompute_fp.py              # 用已存 jacoco.xml 离线重算功能覆盖率
 │   └── results/                     # 每条件/重复/类的提示词、原始回复、测试代码、results.csv
@@ -155,5 +162,6 @@ agent 静默失效——`mvn test` 显示 BUILD SUCCESS，但 `target/jacoco.exe
 
 ## 报告
 
-`report/研究报告.pdf`，两页 A4，按任务书五节结构：研究问题与设计、结果、分析、结论与局限、可复现信息。
+`report/研究报告.pdf`，两页 A4，严格按任务书五节编号与命名：
+1 研究问题与动机、2 实验设计、3 研究结果与指标、4 分析、5 结论、局限与可复现信息。
 版式由 `report/template.html` + `build_report.py` 生成，数字全部来自 `summary.json`，改数据后重跑即同步。

@@ -30,6 +30,7 @@
   ul { margin: .5mm 0 1.4mm 0; padding-left: 4.6mm; }
   li { margin-bottom: .6mm; }
   .kpi { font-variant-numeric: tabular-nums; }
+  .refs { font-size: 7.3pt; color: #5b6270; margin-top: 1.3mm; line-height: 1.36; }
 </style>
 </head>
 <body>
@@ -37,7 +38,7 @@
 <h1>给 LLM 更多规格，它会写出更好的测试吗？<br>——以 Hotel 为被测对象的单元测试生成实验</h1>
 <div class="sub">{{SUBTITLE}}</div>
 
-<h2><span class="n">1</span>研究问题与设计</h2>
+<h2><span class="n">1</span>研究问题与动机</h2>
 
 <div class="rq">
 <b>RQ：</b>在<b>代码可见性完全相同</b>的前提下，把供给 LLM 的规格从「无」提升到「源码注释」再到「结构化规格清单」，
@@ -57,6 +58,8 @@
 <code>removeRoomFromList</code> 注释承诺非空闲状态抛异常而实现没有检查、<code>addRoom</code> 注释限定 4 人而允许到 10 人。
 这使得「测试失败」可以被区分成「模型写错」与「实现确实违背规格」——而这正是单纯比较覆盖率无法回答的部分。</p>
 
+<h2><span class="n">2</span>实验设计</h2>
+
 <table>
 <tr><th class="l" style="width:14%">项目</th><th class="l">设置</th></tr>
 <tr><td class="l"><b>自变量</b></td><td class="l">规格供给 3 水平，三者看到的代码文件与顺序<b>完全一致</b>（{{N_CLASSES}} 个类全量源码）：<br>
@@ -75,7 +78,7 @@ system prompt 主体四段（输出格式/断言要求/覆盖要求）逐字相�
 功能点覆盖由代码行代理判定，是<b>上界</b>（执行 ≠ 验证）</td></tr>
 </table>
 
-<h2><span class="n">2</span>结果</h2>
+<h2><span class="n">3</span>研究结果与指标</h2>
 
 <table>
 <tr><th class="l">条件</th><th>编译<br>通过率</th><th>用例全<br>通过率</th><th>功能覆盖率<br>（指标1）</th><th>行覆盖率<br>（指标2）</th><th>分支覆盖率<br>（指标2）</th><th>变异得分<br>（指标3）</th><th>平均<br>token</th></tr>
@@ -88,17 +91,17 @@ system prompt 主体四段（输出格式/断言要求/覆盖要求）逐字相�
 
 <div class="page2">
 
-<h2><span class="n">3</span>分析</h2>
+<h2><span class="n">4</span>分析</h2>
 
 {{ANALYSIS}}
 
-<h2><span class="n">4</span>结论与局限</h2>
+<h2><span class="n">5</span>结论、局限与可复现信息</h2>
 
 <p><b>回答 RQ。</b>{{CONCLUSION}}</p>
 
 <p><b>LLM 的能力边界。</b>{{BOUNDARY}}</p>
 
-<p><b>威胁与局限。</b></p>
+<p><b>威胁、未控变量与局限。</b></p>
 <ul>
 {{LIMITS}}
 </ul>
@@ -109,6 +112,8 @@ system prompt 主体四段（输出格式/断言要求/覆盖要求）逐字相�
 原始数据 <code>results.csv</code>、汇总 <code>analyze.py</code>、失败归因 <code>triage.py</code>。
 构建与测量：Maven {{MVN}} + JDK {{JDK}} + JaCoCo {{JACOCO}} + PIT {{PIT}}；模型 <code>{{MODEL}}</code>，调用日期 {{DATE}}。
 </div>
+
+<div class="refs"><b>参考文献</b>　[1] Chen, Y., et al. An Empirical Evaluation of Using Large Language Models for Automated Unit Test Generation. IEEE TSE, 2024.　[2] Dakhel, A. M., et al. TestPilot: Evaluating the Efficacy of LLM-based Test Generation. ICSE, 2024.　[3] Inozemtseva, L., &amp; Holmes, R. Coverage Is Not Strongly Correlated with Test Suite Effectiveness. ICSE, 2014.</div>
 
 </div>
 </body>

@@ -18,14 +18,6 @@ ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "experiment/results"
 OUT = ROOT / "report/triage.md"
 
-# 已知的注释-实现不一致，用来给失败打标签
-KNOWN = [
-    (r"printAllRoomsInfo|roomState|getValue|sort|order", "D1 状态排序（注释 空闲→预定→入住，实现 空闲→入住→预定）"),
-    (r"removeRoom.*(State|Exception|NonFree)|removeRoomFromList", "D2 删除时缺状态检查（注释承诺抛异常，实现没有）"),
-    (r"addRoom.*Capacity|capacity.*4|Capacity.*Boundary", "D3 人数上限（注释 4 人，实现允许 10）"),
-    (r"transferPrice|Roman|roman", "D5 罗马数字边界"),
-]
-
 LINE = re.compile(r"^\[ERROR\]\s+([\w.$]+)\.([\w$]+)\s+--\s+Time elapsed.*?<<<\s+(FAILURE|ERROR)!")
 NUM = re.compile(r"^\s+at\s")
 
@@ -44,7 +36,7 @@ def parse_log(path):
         return []
     lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
     out, cur = [], None
-    for i, ln in enumerate(lines):
+    for ln in lines:
         m = LINE.search(ln)
         if m:
             cur = [m.group(2), ""]
@@ -57,11 +49,22 @@ def parse_log(path):
     return [(a, b) for a, b in out]
 
 
+# 人工逐条判读后的归类规则：先判真阳性，再判模型侧错误。
+# 注意：不能用消息里出现的 "RoomState" 等词做 D1 关键词——"Cannot check in under
+# current state, RoomState: CheckIn" 也含 RoomState，会被误判成排序缺陷。
 def tag_of(name, msg):
     blob = f"{name} {msg}"
-    for pat, label in KNOWN:
-        if re.search(pat, blob, re.I):
-            return label
+    if re.search(r"printAllRoomsInfo", name, re.I) or re.search(
+            r"Booked.*before.*CheckIn|sorted.*(state|order)|expected ordering", msg, re.I):
+        return "真阳性 D1：printAllRoomsInfo 排序与注释不符"
+    if re.search(r"Cannot check in under current state", msg, re.I):
+        return "模型错误：对已 CheckIn 的房间重复 checkIn"
+    if re.search(r"Illegal RoomCode", msg, re.I) or re.search(r"setRoomCode", name, re.I):
+        return "模型错误：误判房间号 500 合法（规格写明含 00 非法）"
+    if re.search(r"queryRoomNotExist|RoomNotExist", name, re.I) or re.search(r"Room not exist", blob, re.I):
+        return "模型错误：臆测异常消息文本（实现为 'Room not exist: 999'，冒号后有空格）"
+    if re.search(r"Expected java\.lang\.IllegalStateException to be thrown, but nothing was thrown", msg, re.I):
+        return "模型错误：误判状态迁移（checkOut 后已回到 Free，book 应成功）"
     return "待人工判断"
 
 
@@ -87,13 +90,20 @@ def main():
          "| 条件 | 红套件数 | 失败用例数 |", "|---|---|---|"]
     for c in ("C0", "C1", "C2"):
         L.append(f"| {c} | {per_cond[c]['红套件']} | {per_cond[c]['失败用例']} |")
+    tot_red = sum(per_cond[c]["红套件"] for c in ("C0", "C1", "C2"))
+    tot_bad = sum(per_cond[c]["失败用例"] for c in ("C0", "C1", "C2"))
 
     L += ["", "## 按归因分类", "", "| 条件 | 归因 | 次数 |", "|---|---|---|"]
+    tp = 0
     for c in ("C0", "C1", "C2"):
         for k, v in per_cond[c].most_common():
             if k in ("红套件", "失败用例"):
                 continue
             L.append(f"| {c} | {k} | {v} |")
+            if k.startswith("真阳性"):
+                tp += v
+    L += ["", f"合计：红套件 {tot_red} 次、失败方法 {tot_bad} 条；其中真阳性 {tp} 条"
+              f"（均为 C2 的 printAllRoomsInfo 排序断言），模型自身错误 {tot_bad - tp} 条。"]
 
     for c in ("C0", "C1", "C2"):
         L += ["", f"## {c} 明细（最多 30 条）", ""]

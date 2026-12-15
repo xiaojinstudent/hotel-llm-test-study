@@ -132,8 +132,8 @@ def svg_header(w, h):
 
 def grouped_bars(series, title, ymax=100, ylab="%"):
     """series: [(label, [(cond, mean, sd), ...]), ...]"""
-    W, H = 520, 196
-    left, right, top, bottom = 44, 12, 30, 42
+    W, H = 520, 148
+    left, right, top, bottom = 44, 12, 26, 36
     pw, ph = W - left - right, H - top - bottom
     s = [svg_header(W, H)]
     s.append(f'<text x="{left}" y="15" font-size="12" fill="{INK}" font-weight="600">{title}</text>')
