@@ -313,6 +313,7 @@ def build_html():
         "{{N_FILES}}": str(extra.get("n_files", "—")),
         "{{LOC}}": str(loc or "—"),
         "{{MODEL}}": model,
+        "{{MODEL_REQ}}": cfg.get("provider", {}).get("model", "—"),
         "{{TEMP}}": str(cfg.get("provider", {}).get("temperature", "—")),
         "{{MAXTOK}}": str(cfg.get("provider", {}).get("max_tokens", "—")),
         "{{REPEATS}}": str(cfg.get("repeats", "—")),

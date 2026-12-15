@@ -35,7 +35,7 @@
 
 | 指标 | 采集方式 | 代码位置 |
 |---|---|---|
-| 1 功能覆盖率 | `data/functional_points.csv` 每条功能点绑定「证据代码行」，这些行被执行即算覆盖。**只判定有指令的行**（签名行、右花括号 JaCoCo 记 `ci=0`，一并要求会把功能点永久判成未覆盖）。属上界估计：执行 ≠ 验证 | `run.py: jacoco_of()` / `recompute_fp.py` |
+| 1 功能覆盖率 | `data/functional_points.csv` 的 40 条功能点由 LLM 从文档注释中提取、再逐条人工核查，每条绑定「证据代码行」，这些行被执行即算覆盖。**只判定有指令的行**（签名行、右花括号 JaCoCo 记 `ci=0`，一并要求会把功能点永久判成未覆盖）。属上界估计：执行 ≠ 验证 | `run.py: jacoco_of()` / `recompute_fp.py` |
 | 2 行/分支覆盖率 | `mvn test jacoco:report` → 解析 `target/site/jacoco/jacoco.xml` 的 `LINE`/`BRANCH` counter | 同上 |
 | 3 变异得分 | `pitest-maven:mutationCoverage`，killed ÷ (killed+survived+no_coverage)，`TIMED_OUT` 单列不进分母 | `run.py: run_pit()` |
 | 4 编译 / 通过率 | 编译通过且全部用例通过才算通过；用 `-Dmaven.test.failure.ignore=true` 保证用例失败也能产出覆盖率。原项目 `HotelTest` 为 JUnit 4，pom 同时保留 JUnit 4 与 JUnit 5 依赖，LLM 生成统一用 JUnit 5 | `run.py: run_mvn_test()` |
@@ -94,7 +94,7 @@ hotel-llm-test-study/
 │   ├── config.json                  # 模型、重复次数、被测类清单、上下文规则
 │   ├── prompts/                     # base_system + 三个条件的「输入范围」段落 + task_user
 │   ├── specs/state_machine.md       # 12 条状态×事件规则（5 合法 + 7 非法）+ 测试隔离规则（仅 C2 出现）
-│   ├── data/functional_points.csv    # 40 个功能点，含证据代码行
+│   ├── data/functional_points.csv    # 40 个功能点（LLM 从文档注释提取 + 人工核查），含证据代码行
 │   ├── run.py                       # 调 API → 写测试 → 编译执行 → JaCoCo → PIT → CSV
 │   ├── analyze.py                   # 汇总统计 + 出 SVG 图 + 配对符号检验
 │   ├── triage.py                    # 失败方法归因（真阳性 / 模型错误）
